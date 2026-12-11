@@ -53,3 +53,4 @@ __pycache__/
 .idea/
 .venv/
 venv/
+/report_without_data.md

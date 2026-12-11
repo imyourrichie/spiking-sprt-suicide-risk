@@ -279,8 +279,7 @@ def load_models(runs_dir: Path, prefix: str) -> dict:
         syn = json.loads(syn_f.read_text()) if syn_f.exists() else None
         meta = next((m for m in MODELS if m[0] == tag), (tag, tag, "other run (not in the model list)", "other", "?"))
         found[tag] = dict(tag=tag, folder=name, dir=d, res=res, conf=conf, short=meta[1], what=meta[2],
-                          role=meta[3], notebook=meta[4], known=tag in known, synthetic=syn,
-                          updated=datetime.datetime.fromtimestamp((d / "results.csv").stat().st_mtime))
+                          role=meta[3], notebook=meta[4], known=tag in known, synthetic=syn)
     order = [t for t, *_ in MODELS]
     return dict(sorted(found.items(), key=lambda kv: (order.index(kv[0]) if kv[0] in order else 99, kv[0])))
 
@@ -369,9 +368,11 @@ def runs_section(models: dict) -> list:
         c = m["conf"]
         n, exp = len(m["res"]), expected_runs(m)
         rows.append([m["short"], f"`{m['folder']}`", m["what"], f"{n}/{exp}" + ("" if n >= exp else " ⚠"),
-                     c.get("encoder_name", "–"), c.get("torch", "–"), m["updated"].strftime("%Y-%m-%d %H:%M"),
-                     m["notebook"]])
-    return [table(["Model", "Folder", "What", "Runs", "Encoder", "PyTorch", "Updated", "Notebook"], rows)]
+                     c.get("encoder_name", "–"), c.get("torch", "–"), m["notebook"]])
+    # No dates here: file times are checkout times in a fresh clone. The date of every test-set run is in
+    # CHANGES_FROM_PROPOSAL.md, section 8.
+    return [table(["Model", "Folder", "What", "Runs", "Encoder", "PyTorch", "Notebook"], rows),
+            "", "Dates of every test-set run: `CHANGES_FROM_PROPOSAL.md`, section 8."]
 
 
 def compare_section(models: dict) -> list:
@@ -817,4 +818,13 @@ if __name__ == "__main__":
     root = a.root.resolve()
     out_root = (a.out_root or a.root).resolve()
     out = (a.out or out_root / ("report_smoke.md" if a.smoke else "report.md")).resolve()
+    if a.out is None and not a.smoke:
+        missing = [ds["data"] for ds in DATASETS
+                   if (out_root / ds["runs"]).is_dir() and not (root / ds["data"] / "users.csv").exists()]
+        if missing:
+            # A fresh clone has the saved runs but no data: the data tables, the post-level analysis and two figures
+            # need them. Keep the complete report.md and write the rest next to it (every table in it is the same).
+            out = out_root / "report_without_data.md"
+            print(f"no prepared data in {', '.join(missing)} (see README, Data): writing {out.name}, which lacks the "
+                  "data tables, the post-level analysis and two figures; report.md is left as it is")
     build(root, out_root, out, a.smoke, not a.no_figures)

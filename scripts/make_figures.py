@@ -129,7 +129,7 @@ def recall_by_history(runs: Path, data: Path, out: Path, models: dict = MODELS, 
     ax.legend(ncol=min(len(labels), 6), frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(0, 1.13),
               handlelength=1.2, columnspacing=1.2, labelcolor=INK)
     fig.tight_layout()
-    fig.savefig(out / f"{name}.pdf")
+    fig.savefig(out / f"{name}.pdf", metadata={"CreationDate": None})
     fig.savefig(out / f"{name}.png", dpi=160)
     plt.close(fig)
     return out / f"{name}.png"
@@ -157,7 +157,7 @@ def score_growth(runs: Path, out: Path, k_max: int = 80, prefix: str = ""):
     ax.set_ylabel(r"Median score size $|V_k|$", color=INK_2, fontsize=9)
     ax.legend(frameon=False, fontsize=8, loc="upper left", labelcolor=INK)
     fig.tight_layout()
-    fig.savefig(out / "score_growth.pdf")
+    fig.savefig(out / "score_growth.pdf", metadata={"CreationDate": None})
     fig.savefig(out / "score_growth.png", dpi=160)
     plt.close(fig)
     return out / "score_growth.png"
@@ -199,7 +199,7 @@ def onset_curve(runs: Path, data: Path, out: Path, models: dict = MODELS, window
     ax.text(1.0, -0.22, "dashed: mean over all posts of users never at risk", transform=ax.transAxes, ha="right",
             fontsize=7, color=INK_2)
     fig.tight_layout()
-    fig.savefig(out / "onset_curve.pdf")
+    fig.savefig(out / "onset_curve.pdf", metadata={"CreationDate": None})
     fig.savefig(out / "onset_curve.png", dpi=160)
     plt.close(fig)
     return out / "onset_curve.png"
@@ -216,7 +216,7 @@ def results(runs: Path, folder: str):
 
 
 def save(fig, out: Path, name: str) -> Path:
-    fig.savefig(out / f"{name}.pdf")
+    fig.savefig(out / f"{name}.pdf", metadata={"CreationDate": None})
     fig.savefig(out / f"{name}.png", dpi=160)
     plt.close(fig)
     return out / f"{name}.png"

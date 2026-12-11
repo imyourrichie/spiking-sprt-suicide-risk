@@ -92,12 +92,17 @@ writes `smoke_out/report_smoke.md` with figures. The notebooks' built-in checks 
 recursion, padding invariance, memory across posts, loss formula, conformal rule, latency penalty) run as in a full
 run. The numbers are meaningless; the test checks that everything runs.
 
-**2. Rebuild the report and figures from the saved runs (seconds, no data needed).**
+**2. Rebuild the report, figures and paper tables from the saved runs (seconds).**
 
 ```bash
 python3 scripts/build_report.py          # report.md and figures/<dataset>/
 python3 scripts/make_paper_tables.py     # paper/tables/*.tex
 ```
+
+In a fresh clone (saved runs, no data) `build_report.py` writes `report_without_data.md` and leaves `report.md`
+alone: it has every table of `report.md` except the data description, the post-level analysis and two figures
+(recall by timeline length, the onset curve), which need the prepared data; every table it does have is identical to
+the one in `report.md`, and the figures it rewrites are byte-identical.
 
 **3. Reproduce the headline results (needs the data and MentalRoBERTa access).**
 

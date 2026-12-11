@@ -1,6 +1,6 @@
 # Results report
 
-Generated 2026-12-10 20:07 by `scripts/build_report.py` from the saved runs; do not edit by hand (every notebook rebuilds it in its last cell). Data from `.`, runs from `.`. Deviations from the proposal and every use of the test set are in `CHANGES_FROM_PROPOSAL.md`.
+Generated 2026-12-10 20:11 by `scripts/build_report.py` from the saved runs; do not edit by hand (every notebook rebuilds it in its last cell). Data from `.`, runs from `.`. Deviations from the proposal and every use of the test set are in `CHANGES_FROM_PROPOSAL.md`.
 
 ## Overview
 
@@ -59,21 +59,23 @@ Details and known issues: `data_kdd2023/README.md`.
 
 ### Runs
 
-| Model | Folder | What | Runs | Encoder | PyTorch | Updated | Notebook |
-|---|---|---|---|---|---|---|---|
-| SNN | `main_proposal` | Spiking SPRT, proposal settings (the method) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 15:17 | snn_spiking_sprt.ipynb |
-| A1 | `A1_nonspiking` | ablation: non-spiking twin (sigmoid units instead of spikes) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 15:49 | snn_spiking_sprt.ipynb with SNN_VARIANT=A1 |
-| A8 | `A8_timeleak` | ablation: time-aware output leak, γ per median gap instead of per post | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 15:50 | snn_spiking_sprt.ipynb with SNN_VARIANT=A8 |
-| A2 (1 layer) | `A2_1layer` | ablation: one LIF layer instead of two | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 20:15 | snn_spiking_sprt.ipynb with SNN_VARIANT=A2_1layer |
-| A2 (no R) | `A2_norec` | ablation: no recurrence (R_l = 0) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 20:16 | snn_spiking_sprt.ipynb with SNN_VARIANT=A2_norec |
-| A3 (T=1) | `A3_T1` | ablation: 1 time step per post instead of 4 | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 20:16 | snn_spiking_sprt.ipynb with SNN_VARIANT=A3_T1 |
-| A3 (T=8) | `A3_T8` | ablation: 8 time steps per post instead of 4 | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 20:18 | snn_spiking_sprt.ipynb with SNN_VARIANT=A3_T8 |
-| A4 (γ=1) | `A4_gamma1` | ablation: output leak γ = 1 (no forgetting) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 20:19 | snn_spiking_sprt.ipynb with SNN_VARIANT=A4 |
-| A6 (roberta-base) | `A6_robertabase` | ablation: roberta-base encoder instead of MentalRoBERTa | 15/15 | FacebookAI/roberta-base | 2.14.0 | 2026-12-09 20:24 | snn_spiking_sprt.ipynb with SNN_VARIANT=A6 |
-| B1 | `b1_logreg` | baseline: logistic regression on the running mean of post vectors | 5/5 | mental/mental-roberta-base | – | 2026-12-09 15:50 | b1_logreg_baseline.ipynb |
-| B2 | `B2_sprt_tandem` | baseline: SPRT-TANDEM, TANDEM formula (authors' code) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 15:52 | b2_sprt_tandem.ipynb with B2_VARIANT=default |
-| B2-obl | `B2_sprt_tandem_oblivious` | baseline: SPRT-TANDEM, oblivious formula (authors' code) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 15:51 | b2_sprt_tandem.ipynb |
-| B3 | `B3_final_ce_proposal` | baseline: the same SNN trained with cross-entropy on the last post only | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 15:53 | b3_snn_full_timeline_ce.ipynb |
+| Model | Folder | What | Runs | Encoder | PyTorch | Notebook |
+|---|---|---|---|---|---|---|
+| SNN | `main_proposal` | Spiking SPRT, proposal settings (the method) | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb |
+| A1 | `A1_nonspiking` | ablation: non-spiking twin (sigmoid units instead of spikes) | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A1 |
+| A8 | `A8_timeleak` | ablation: time-aware output leak, γ per median gap instead of per post | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A8 |
+| A2 (1 layer) | `A2_1layer` | ablation: one LIF layer instead of two | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A2_1layer |
+| A2 (no R) | `A2_norec` | ablation: no recurrence (R_l = 0) | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A2_norec |
+| A3 (T=1) | `A3_T1` | ablation: 1 time step per post instead of 4 | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A3_T1 |
+| A3 (T=8) | `A3_T8` | ablation: 8 time steps per post instead of 4 | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A3_T8 |
+| A4 (γ=1) | `A4_gamma1` | ablation: output leak γ = 1 (no forgetting) | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A4 |
+| A6 (roberta-base) | `A6_robertabase` | ablation: roberta-base encoder instead of MentalRoBERTa | 15/15 | FacebookAI/roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A6 |
+| B1 | `b1_logreg` | baseline: logistic regression on the running mean of post vectors | 5/5 | mental/mental-roberta-base | – | b1_logreg_baseline.ipynb |
+| B2 | `B2_sprt_tandem` | baseline: SPRT-TANDEM, TANDEM formula (authors' code) | 15/15 | mental/mental-roberta-base | 2.14.0 | b2_sprt_tandem.ipynb with B2_VARIANT=default |
+| B2-obl | `B2_sprt_tandem_oblivious` | baseline: SPRT-TANDEM, oblivious formula (authors' code) | 15/15 | mental/mental-roberta-base | 2.14.0 | b2_sprt_tandem.ipynb |
+| B3 | `B3_final_ce_proposal` | baseline: the same SNN trained with cross-entropy on the last post only | 15/15 | mental/mental-roberta-base | 2.14.0 | b3_snn_full_timeline_ce.ipynb |
+
+Dates of every test-set run: `CHANGES_FROM_PROPOSAL.md`, section 8.
 
 ### Setup
 
@@ -444,21 +446,23 @@ Details and known issues: `data/README.md`.
 
 ### Runs
 
-| Model | Folder | What | Runs | Encoder | PyTorch | Updated | Notebook |
-|---|---|---|---|---|---|---|---|
-| SNN | `main_proposal` | Spiking SPRT, proposal settings (the method) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-11-10 17:14 | snn_spiking_sprt.ipynb |
-| SNN-v1 | `main` | Spiking SPRT v1: proposal settings on the raw C-SSRS text (before the v2 text repair) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-11-10 00:05 | snn_spiking_sprt.ipynb v1 |
-| A1 | `A1_nonspiking` | ablation: non-spiking twin (sigmoid units instead of spikes) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-11-10 17:09 | snn_spiking_sprt.ipynb with SNN_VARIANT=A1 |
-| A2 (1 layer) | `A2_1layer` | ablation: one LIF layer instead of two | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 20:25 | snn_spiking_sprt.ipynb with SNN_VARIANT=A2_1layer |
-| A2 (no R) | `A2_norec` | ablation: no recurrence (R_l = 0) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 20:26 | snn_spiking_sprt.ipynb with SNN_VARIANT=A2_norec |
-| A3 (T=1) | `A3_T1` | ablation: 1 time step per post instead of 4 | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 20:27 | snn_spiking_sprt.ipynb with SNN_VARIANT=A3_T1 |
-| A3 (T=8) | `A3_T8` | ablation: 8 time steps per post instead of 4 | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 20:29 | snn_spiking_sprt.ipynb with SNN_VARIANT=A3_T8 |
-| A4 (γ=1) | `A4_gamma1` | ablation: output leak γ = 1 (no forgetting) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-12-09 20:30 | snn_spiking_sprt.ipynb with SNN_VARIANT=A4 |
-| A6 (roberta-base) | `A6_robertabase` | ablation: roberta-base encoder instead of MentalRoBERTa | 15/15 | FacebookAI/roberta-base | 2.14.0 | 2026-12-09 20:34 | snn_spiking_sprt.ipynb with SNN_VARIANT=A6 |
-| B1 | `b1_logreg` | baseline: logistic regression on the running mean of post vectors | 5/5 | mental/mental-roberta-base | – | 2026-11-10 17:05 | b1_logreg_baseline.ipynb |
-| B2 | `B2_sprt_tandem` | baseline: SPRT-TANDEM, TANDEM formula (authors' code) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-11-11 15:20 | b2_sprt_tandem.ipynb with B2_VARIANT=default |
-| B2-obl | `B2_sprt_tandem_oblivious` | baseline: SPRT-TANDEM, oblivious formula (authors' code) | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-11-11 15:46 | b2_sprt_tandem.ipynb |
-| B3 | `B3_final_ce_proposal` | baseline: the same SNN trained with cross-entropy on the last post only | 15/15 | mental/mental-roberta-base | 2.14.0 | 2026-11-11 15:24 | b3_snn_full_timeline_ce.ipynb |
+| Model | Folder | What | Runs | Encoder | PyTorch | Notebook |
+|---|---|---|---|---|---|---|
+| SNN | `main_proposal` | Spiking SPRT, proposal settings (the method) | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb |
+| SNN-v1 | `main` | Spiking SPRT v1: proposal settings on the raw C-SSRS text (before the v2 text repair) | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb v1 |
+| A1 | `A1_nonspiking` | ablation: non-spiking twin (sigmoid units instead of spikes) | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A1 |
+| A2 (1 layer) | `A2_1layer` | ablation: one LIF layer instead of two | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A2_1layer |
+| A2 (no R) | `A2_norec` | ablation: no recurrence (R_l = 0) | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A2_norec |
+| A3 (T=1) | `A3_T1` | ablation: 1 time step per post instead of 4 | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A3_T1 |
+| A3 (T=8) | `A3_T8` | ablation: 8 time steps per post instead of 4 | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A3_T8 |
+| A4 (γ=1) | `A4_gamma1` | ablation: output leak γ = 1 (no forgetting) | 15/15 | mental/mental-roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A4 |
+| A6 (roberta-base) | `A6_robertabase` | ablation: roberta-base encoder instead of MentalRoBERTa | 15/15 | FacebookAI/roberta-base | 2.14.0 | snn_spiking_sprt.ipynb with SNN_VARIANT=A6 |
+| B1 | `b1_logreg` | baseline: logistic regression on the running mean of post vectors | 5/5 | mental/mental-roberta-base | – | b1_logreg_baseline.ipynb |
+| B2 | `B2_sprt_tandem` | baseline: SPRT-TANDEM, TANDEM formula (authors' code) | 15/15 | mental/mental-roberta-base | 2.14.0 | b2_sprt_tandem.ipynb with B2_VARIANT=default |
+| B2-obl | `B2_sprt_tandem_oblivious` | baseline: SPRT-TANDEM, oblivious formula (authors' code) | 15/15 | mental/mental-roberta-base | 2.14.0 | b2_sprt_tandem.ipynb |
+| B3 | `B3_final_ce_proposal` | baseline: the same SNN trained with cross-entropy on the last post only | 15/15 | mental/mental-roberta-base | 2.14.0 | b3_snn_full_timeline_ce.ipynb |
+
+Dates of every test-set run: `CHANGES_FROM_PROPOSAL.md`, section 8.
 
 ### Setup
 
