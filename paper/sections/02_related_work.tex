@@ -1,0 +1,66 @@
+\section{Related work}\label{sec:related}
+% Draft: the argument of each paragraph is in place; red [cite: ...] markers show where literature is still to be
+% added (set \draftmarksfalse in main.tex to hide them).
+
+\paragraph{Suicide-risk assessment from social media.} A line of work assesses suicide risk from Reddit and other
+platforms with supervised text models \addcite{CLPsych shared tasks; early neural and feature-based models}. Gaur et
+al.\ \citep{gaur2019cssrs} released 500 Reddit users labelled by psychiatrists on five levels derived from the
+Columbia Suicide Severity Rating Scale (C-SSRS), and later studied how these assessments change over time
+\citep{gaur2021timevariant}. SASI \citep{sawhney2022sasi} adds a risk-averse abstention mechanism to timeline-level
+prediction on the same users: it decides \emph{whether} to predict, but always after reading the whole timeline. Lee
+et al.\ \citep{lee2023kdd} collected timestamped posts from bipolar-disorder communities and r/SuicideWatch with a
+risk label on every post, and predict post-level risk with a temporal, symptom-aware multitask model. Domain-adapted
+encoders such as MentalBERT and MentalRoBERTa \citep{ji2022mentalbert} improve the post representations these systems
+build on \addcite{other mental-health language models}. Our work is complementary: we do not propose a better post
+encoder (we freeze MentalRoBERTa) but a decision procedure on top of it that answers \emph{when} to alarm, with a
+controlled false-alarm rate, while reading posts in order.
+
+\paragraph{Early risk detection.} The eRisk lab at CLEF frames early detection of depression, self-harm and other
+risks as a sequential task in which a system reads a user's writings in chunks or one at a time and must decide when
+to emit a positive decision \citep{parapar2021erisk} \addcite{eRisk 2017 to 2025 overviews; ERDE metric of Losada and
+Crestani}. Its metrics reward early decisions: the latency-weighted $\Flat$ multiplies $F_1$ by a penalty that grows
+with the number of writings read before a true positive \addcite{Sadeque et al., latency-weighted F1}. Participating
+systems typically pair a post or user classifier with a hand-set decision rule, for example a fixed probability
+threshold or a minimum number of positive posts \addcite{representative eRisk systems and decision policies}. We
+adopt $\Flat$ as the primary metric, but replace the hand-set rule with a learned sequential test whose threshold
+carries a finite-sample guarantee. Our results also show a property of $\Flat$ that matters for this comparison: an
+alarm at the first post is never penalised, so a model that decides at once can win on $\Flat$ with a lower $F_1$
+(Section~\ref{sec:res-earliness}).
+
+\paragraph{Sequential hypothesis testing and learned density ratios.} Wald's SPRT \citep{wald1945sequential} sums the
+per-observation LLRs and stops when the sum leaves an interval; for independent observations it minimises the
+expected number of observations among tests with the same error rates \addcite{Wald and Wolfowitz 1948 optimality}.
+SPRT-TANDEM \citep{ebihara2021sprt} estimates the LLR of non-independent sequences from class posteriors over short
+windows (the TANDEM formula, which assumes a Markov property of order $N$), accumulates it with an LSTM, and trains it
+with a loss for the LLR; LSEL \citep{miyagawa2021lsel} is a log-sum-exp loss whose minimiser is the true LLR and which
+extends the approach to many classes. Related early-classification methods learn a halting policy directly
+\addcite{early classification of time series; learned halting policies, e.g., reinforcement-learning stopping rules}.
+We take SPRT-TANDEM as the primary paper and main baseline, keep LSEL as the training objective, and change the
+accumulator: a leaky spiking network whose output potential \emph{is} the running LLR estimate. The leak makes our
+test an exponentially weighted SPRT, closer to change-detection statistics than to Wald's cumulative sum
+\addcite{CUSUM and exponentially weighted change detection}; Section~\ref{sec:res-growth} shows why this matters when
+timelines differ in length. We also add what SPRT-TANDEM does not provide: a distribution-free bound on the false-alarm
+rate.
+
+\paragraph{Spiking neural networks.} SNNs built from LIF neurons are trained end to end with surrogate gradients,
+which keep the non-differentiable spike in the forward pass and replace its derivative with a smooth function in the
+backward pass \citep{neftci2019surrogate} \addcite{SuperSpike; SLAYER; spatio-temporal backpropagation}. PLIF
+\citep{fang2021plif} makes the membrane time constant learnable, which we adopt for the leaks $\beta_\ell$. SNNs have
+been applied mostly to vision and event-based sensing, and increasingly to sequence and language modelling
+\addcite{spiking language models / spiking transformers for text}. The analogy between a leaky integrator and evidence
+accumulation is old in neuroscience, where drift-diffusion and accumulator models describe perceptual decisions as
+the integration of noisy evidence to a bound \addcite{Gold and Shadlen 2007; Ratcliff drift-diffusion model}. We found
+no SNN for suicide-risk detection from text, and no spiking model trained so that a neuron's potential is a calibrated
+LLR. We do not claim measured energy savings: we report spike-triggered operations as a proxy (Section~\ref{sec:ops}),
+and the text encoder stays non-spiking.
+
+\paragraph{Calibration and conformal risk control.} Modern neural networks are often over-confident; temperature
+scaling, a one-parameter rescaling of the logits fitted on held-out data, is a strong post-hoc fix
+\citep{guo2017calibration}. Conformal prediction gives distribution-free, finite-sample guarantees from exchangeability
+alone \addcite{Vovk et al. 2005; Angelopoulos and Bates gentle introduction}; conformal risk control
+\citep{angelopoulos2024crc} extends these guarantees from coverage to the expectation of any bounded loss that is
+monotone in a threshold. We apply it to a sequential alarm: the loss is ``this user is ever flagged'', which is
+monotone in the threshold through the user's peak score. To our knowledge, conformal guarantees have not been used to
+set the threshold of a learned SPRT \addcite{conformal methods for sequential or early-warning decisions, if any}. We
+also derive the full distribution of the resulting false-alarm rate, which lets us check the guarantee on every model
+instead of only reporting whether the mean falls below $\alpha$.

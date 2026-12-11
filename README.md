@@ -96,7 +96,7 @@ run. The numbers are meaningless; the test checks that everything runs.
 
 ```bash
 python3 scripts/build_report.py          # report.md and figures/<dataset>/
-python3 scripts/make_paper_tables.py     # paper/tables/*.tex
+python3 scripts/make_paper_tables.py     # paper/tables/*.tex, and the figures copied to paper/figures/
 ```
 
 In a fresh clone (saved runs, no data) `build_report.py` writes `report_without_data.md` and leaves `report.md`

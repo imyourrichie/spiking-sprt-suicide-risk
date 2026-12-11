@@ -1,0 +1,88 @@
+% Spiking Networks as Learned Sequential Tests for Early, Calibrated Suicide-Risk Alerts
+% CIS 6930 final report (draft). Written for pdfLaTeX + BibTeX (Overleaf's default); tested with Tectonic.
+% Tables in tables/ and figures in figures/ are generated from the saved runs by scripts/make_paper_tables.py;
+% do not edit them by hand. See README.md in this folder.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+% ---- page layout close to the CVPR template (two columns, 6.875in x 8.875in text block) ------------------------
+\usepackage[letterpaper,textwidth=6.875in,textheight=8.875in,top=1in,columnsep=0.3125in,hcentering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}  % \FloatBarrier keeps appendix floats inside their own section
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}  % lets long URLs in the references break at any character
+
+% ---- floats: allow large two-column floats so figures and tables stay near their text ---------------------------
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{6}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt,leftmargin=*}
+
+% ---- notation -----------------------------------------------------------------------------------------------------
+\definecolor{snnblue}{HTML}{2A78D6}
+\definecolor{inkgray}{HTML}{52514E}
+\newcommand{\Flat}{F_{\mathrm{lat}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pen}{\operatorname{pen}}
+\newcommand{\thetahat}{\hat{\theta}}
+\newcommand{\sigm}{\sigma}
+\newcommand{\LSEL}{\mathcal{L}_{\mathrm{LSEL}}}
+
+% ---- draft markers: set \draftmarksfalse to hide them in the submitted version ----------------------------------
+\newif\ifdraftmarks
+\draftmarkstrue
+\newcommand{\addcite}[1]{\ifdraftmarks\textcolor{red}{\,[cite: #1]}\fi}
+\newcommand{\authornote}[1]{\ifdraftmarks\textcolor{blue}{\,[Note: #1]}\fi}
+
+\title{Spiking Networks as Learned Sequential Tests\\for Early, Calibrated Suicide-Risk Alerts}
+\author{Phong Tran\\
+University of South Florida\\
+CIS 6930 Generative AI (graduate), Fall 2026}
+\date{Draft of December 10, 2026}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_method}
+\input{sections/04_data}
+\input{sections/05_setup}
+\input{sections/06_results}
+\input{sections/07_ablations}
+\input{sections/08_limitations}
+\input{sections/09_conclusion}
+\input{sections/10_statements}
+
+{\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+\onecolumn  % the appendix is set in one column so its wide tables and figures sit next to their text
+\appendix
+\input{sections/appendix}
+
+\end{document}

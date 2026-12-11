@@ -1,0 +1,52 @@
+\section*{Contribution table}
+% Same content as CONTRIBUTIONS.md in the repository (guidelines section 1.4).
+\begin{table*}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}p{0.17\textwidth}p{0.36\textwidth}p{0.42\textwidth}@{}}
+    \toprule
+    Component & Origin & What I changed \\
+    \midrule
+    Post encoder (frozen) & Hugging Face \texttt{mental/mental-roberta-base} \citep{ji2022mentalbert};
+      \texttt{FacebookAI/roberta-base} \citep{liu2019roberta} for A6 &
+      Weights unmodified and frozen. Mine: mean pooling, 512-token chunking, per-fold z-scoring, embedding cache \\
+    B2: SPRT-TANDEM & \url{github.com/Akinori-F-Ebihara/SPRT-TANDEM-PyTorch} @ \texttt{b97a011} (MIT)
+      \citep{sprttandemcode} &
+      Copied unchanged: LSTM, activations, window slicing, TANDEM and oblivious formulas, LSEL and multiplet losses.
+      Mine: loader for 1--292-post timelines with masking, class weights, one-sided alarm with the conformal threshold,
+      the shared training protocol, equivalence checks \\
+    Conformal alarm threshold & Mine, following \citep{angelopoulos2024crc} (reference code
+      \texttt{aangelopoulos/conformal-risk} @ \texttt{3eff946}, not copied) &
+      New: applied to sequential alarms through peak scores; beta-binomial check of the guarantee \\
+    Spiking SPRT (SNN) & Mine; LIF dynamics and surrogate after \citep{fang2021plif}, loss after
+      \citep{miyagawa2021lsel} &
+      Implemented from the equations: recurrent LIF layers with state across posts, leaky output neuron, LSEL after
+      every post, operation counters, model checks, synthetic check \\
+    Ablations A1--A4, A6--A8 & Mine (A7 and A8 added after the proposal) & One change each, selected by a switch \\
+    B1, B3 & Mine (B1 with scikit-learn) & B1 trained on every prefix with LSEL weights; B3 with last-post loss \\
+    Data preparation & Mine; data of \citep{gaur2019cssrs} (CC BY 4.0) and \citep{lee2023kdd} (on request) &
+      One row per post, de-duplication, timestamp parsing, pseudonymous ids, fixed splits, documented defects \\
+    Evaluation, report & Mine; metrics from \citep{parapar2021erisk,guo2017calibration} &
+      $\Flat$, AUROC@$k$, FAR by group, onset metrics, post-level AUROC, ECE/Brier, exact Wilcoxon test; all tables
+      and figures generated from the saved runs \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\section*{AI tool declaration}
+% Draft: check that this matches how you actually used AI tools before submitting.
+I used Claude (Anthropic) as a coding assistant to implement, test and debug the notebooks and scripts, to check papers
+and code, to derive and check equations, and to draft documentation and parts of this report. The research question,
+the method design, the experimental design and the choice of ablations are mine; every reported number was produced by
+the code in the project repository.
+\authornote{review this declaration}
+
+\section*{Data, code and ethics}
+Code, configurations and the saved results of every run (without checkpoints) are in the project repository
+\authornote{add the repository URL}; one command reproduces every table and figure from the saved runs, and a smoke
+test runs the pipeline end to end on synthetic data. The datasets are not redistributed: Reddit C-SSRS is downloaded
+from Zenodo by a script, and KDD~2023 must be requested from its authors. Both are pseudonymous; we report no
+individual posts, and our user identifiers are new pseudonyms. The models are research prototypes; none is suitable
+for automated decisions about individuals, and any screening use would need human review, consent and clinical
+oversight.

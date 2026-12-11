@@ -1,0 +1,99 @@
+\section{Ablations}\label{sec:ablations}
+
+\begin{table*}[t]
+  \centering
+  \caption{Ablations of the SNN, one change each (test users, mean $\pm$ SD over 15 runs). Ops / post: measured
+  spike-triggered additions (add.) or dense multiply-adds (MAC) beyond the input layer. Synthetic check: whether the
+  variant learned to accumulate evidence on synthetic users before training (AUROC gain from post 1 to post 10; the
+  main model must pass, $>0.10$).}
+  \label{tab:ablation}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/ablation}
+  \end{adjustbox}
+\end{table*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Paired differences, ablation minus SNN (mean over the 15 paired runs). In brackets: number of folds (of 5)
+  in which the ablation is better (higher $\Flat$ and AUROC; lower ECE and posts to alarm), then the exact two-sided
+  Wilcoxon signed-rank $p$ over the 15 runs / over the 5 fold means (leading zero omitted; the smallest possible
+  fold-level value is .062).}
+  \label{tab:ablation-delta}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/ablation_delta}
+  \end{adjustbox}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/kdd2023_ablations.pdf}
+  \caption{Ablations on KDD~2023: $\Flat$ (left) and AUROC after all posts (right). Large dots: mean over runs; bars:
+  $\pm$ one SD; small dots: fold means; dashed line: the SNN. On this dataset no single change moves $\Flat$ by more
+  than about half an across-run SD; on C-SSRS (Appendix Figure~\ref{fig:cssrs-ablations}) depth and the output leak
+  matter clearly.}
+  \label{fig:ablations}
+\end{figure*}
+
+Tables~\ref{tab:ablation} and~\ref{tab:ablation-delta} and Figure~\ref{fig:ablations} report every ablation on both
+datasets. With an across-run SD of 0.05--0.11 for $\Flat$ on KDD~2023 and 0.13--0.23 on C-SSRS, differences below
+about 0.05 are within noise; we therefore read the fold counts and the direction of effects across the two datasets,
+not single $p$-values.
+
+\paragraph{A1: spikes neither help nor hurt.} Replacing spikes by sigmoid units lowers $\Flat$ by 0.027 on KDD~2023
+(the ablation is better in 2 of 5 folds; $p=0.25$ over runs) and by 0.054 on C-SSRS (1 of 5 folds; $p=0.095$), and
+AUROC by 0.017 and 0.009. Calibration is the same (raw ECE $-0.005$ and $+0.002$). The direction favours the SNN on both
+datasets, but no difference is reliable. Since the two models see identical inputs and differ only in the activation,
+we conclude that spiking does not cost accuracy here while it replaces 196{,}736 multiply-adds per post with about
+25{,}000--27{,}000 additions (Section~\ref{sec:res-cost}). It also does not add accuracy, which is what the hypothesis
+predicted. We see no mechanism by which binary spikes would extract more evidence from frozen post vectors in this
+setting; the hypothesised benefit of spiking dynamics rested on temporal structure, which A8 tests.
+
+\paragraph{A2: depth matters on long timelines; recurrence does not.} With one LIF layer instead of two, the model is
+markedly worse on C-SSRS: $\Flat$ $-0.134$ (worse in all 5 folds; $p=0.004$ over runs), AUROC $-0.051$ (all 5 folds),
+and correct alarms 2.5 posts later. On KDD~2023 the loss is smaller and not reliable ($\Flat$ $-0.057$; the ablation is better in 2 of 5 folds),
+but the one-layer model is far more over-confident there (raw ECE $+0.070$, worse in all 5 folds; $\tau=4.59$ vs.\
+2.37). Removing the recurrent weights $R_\ell$ changes almost nothing ($\Flat$ $+0.019$ on KDD~2023, $-0.006$ on
+C-SSRS), although this variant narrowly misses the synthetic check (AUROC gain 0.10, needed $>0.10$). This agrees with
+the gradient analysis of Section~\ref{sec:lif}: the memory that matters across posts is the carried membrane state and,
+above all, the output neuron's leak, not the step-to-step recurrence inside a layer.
+
+\paragraph{A3: four time steps per post are enough.} With $T=1$ each neuron can fire at most once per post, so the
+read-out $r_k$ is binary and the evidence coarse. Ranking after the first post suffers on both datasets (AUROC@1
+$-0.044$ on KDD~2023 and $-0.096$ on C-SSRS, worse in all 5 folds on both), and $\Flat$ falls by 0.049 on KDD~2023
+(better in 1 of 5 folds; $p=0.035$ over runs). Its smaller scores are better calibrated raw (ECE $-0.045$ on KDD~2023),
+a side effect of a less separable representation. Doubling to $T=8$ doubles the operations (52{,}009 additions) without
+a gain: $\Flat$ $+0.012$ on KDD~2023 (alarms 1.0 post earlier, all 5 folds) and $-0.058$ on C-SSRS, where AUROC drops in all
+5 folds. $T=8$ also misses the synthetic check (its $V$ does not drift apart), for reasons we have not isolated; its firing
+rates are close to those of $T=4$.
+
+\paragraph{A4: forgetting matters, and more so on long timelines.} Fixing $\gamma=1$ turns the output neuron into a
+plain cumulative sum, the regime of default B2. Its alarms come later on both datasets (0.8 posts on KDD~2023, worse in
+all 5 folds, $p=0.010$; 3.1 posts on C-SSRS, all 5 folds, $p=0.004$), $\Flat$ falls (by 0.042 and 0.075), and the scores
+become more over-confident ($\tau$ rises from 2.37 to 3.05 on KDD~2023 and from 2.68 to 7.67 on C-SSRS, with raw ECE
+$+0.037$, $p=0.002$). The effect grows with timeline length, as~\eqref{eq:moments} predicts: without a leak the spread of
+$V_k$ grows with $k$, long calibration timelines raise the threshold, and short timelines reach it late. Together with
+the B2 vs.\ B2-obl comparison, this is the clearest mechanism in our results: a bounded evidence accumulator is
+necessary for a single threshold to work across timelines of different lengths.
+
+\paragraph{A6: domain pre-training of the encoder helps a little.} With \texttt{roberta-base} instead of
+MentalRoBERTa, AUROC falls by 0.016 on KDD~2023 ($p=0.041$ over runs, 1 of 5 folds better) and $\Flat$ by 0.022 and
+0.009, none reliable. MentalRoBERTa's pre-training on mental-health Reddit gives at most a small gain once posts are
+mean-pooled and frozen, consistent with the shared ranking ceiling of all models.
+
+\paragraph{A7: the models pool evidence; the order matters only for timing.} Reading the calibration and test
+timelines in reverse or shuffled order leaves the SNN's AUROC unchanged (KDD~2023: 0.692 original, 0.695 reversed,
+0.694 shuffled; C-SSRS: 0.766, 0.769, 0.765; Appendix Table~\ref{tab:robust}). On KDD~2023, reversal \emph{raises}
+$\Flat$ for most models (SNN 0.299 $\to$ 0.337; B1 0.374 $\to$ 0.434; A1 0.272 $\to$ 0.314): risk tends to appear later
+in a timeline (median onset at post 3), so reading it backwards puts the at-risk posts first and the alarms come
+earlier. The order thus carries information about \emph{when} risk appears, but the evidence pooled by the end of the
+timeline does not depend on it. On C-SSRS, where the order is an assumption, reversing or shuffling changes $\Flat$ by
+less than 0.02 for the SNN, so our conclusions there do not depend on that assumption.
+
+\paragraph{A8: a leak per day does not beat a leak per post.} Decaying the output potential with elapsed time
+(half-life 84.4 days) instead of per post leaves $\Flat$ within noise ($-0.023$, 2 of 5 folds better) and lowers AUROC
+slightly but consistently ($-0.018$, worse in all 5 folds; $p=0.015$ over runs) and recall ($-0.037$, all 5 folds). It
+improves raw calibration (ECE 0.117 vs.\ 0.153, better in 4 of 5 folds, $p=0.003$), because evidence fades during long
+silences and the scores stay smaller. Its correctly flagged users are flagged sooner in calendar time (86 vs.\ 143 days
+after their first post), but at about the same number of posts (5.0 vs.\ 5.2), which reflects which users it catches
+rather than faster detection. Real time gaps therefore did not provide the advantage that motivated a temporal,
+spiking model: on these data, how many risk-related posts a user has written matters more than when they were written.
