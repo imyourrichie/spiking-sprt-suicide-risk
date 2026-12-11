@@ -52,8 +52,8 @@ Two commands mark open items, and they show in colour in the PDF:
 
 - `\addcite{...}` (red): a citation still to be added, with a note on what to cite. Most are in the introduction and
   related work.
-- `\authornote{...}` (blue): something for the author to check, e.g. the repository URL, the KDD 2023 annotation
-  procedure and the AI tool declaration.
+- `\authornote{...}` (blue): something for the author to check: the KDD 2023 annotation procedure and the AI tool
+  declaration.
 
 Set `\draftmarksfalse` in `main.tex` to hide both. Before submitting, list what is left with
 `grep -n 'addcite\|authornote' sections/*.tex`.

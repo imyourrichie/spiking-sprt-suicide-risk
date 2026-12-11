@@ -72,7 +72,7 @@ training presets and the variant table), and every setting used by the scripts i
 Python 3.13 (tested with 3.13.0). A CPU is enough: the SNN trains in seconds per run, and is slower on a GPU.
 
 ```bash
-git clone <this repository> && cd <repository>
+git clone https://github.com/imyourrichie/spiking-sprt-suicide-risk.git && cd spiking-sprt-suicide-risk
 python3 -m venv .venv && source .venv/bin/activate
 python3 -m pip install -r requirements.txt
 ```
