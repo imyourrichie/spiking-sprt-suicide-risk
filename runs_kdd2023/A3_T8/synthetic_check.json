@@ -1,0 +1,10 @@
+{
+ "variant": "A3_T8",
+ "auroc_post1": 0.681590873573996,
+ "auroc_last": 0.7782466010314112,
+ "auroc_gain": 0.09665572745741524,
+ "drift_ok": false,
+ "margin_ok": false,
+ "passed": false,
+ "best_epoch": 3
+}

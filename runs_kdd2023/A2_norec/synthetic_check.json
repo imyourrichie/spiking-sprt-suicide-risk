@@ -1,0 +1,10 @@
+{
+ "variant": "A2_norec",
+ "auroc_post1": 0.7038599781215815,
+ "auroc_last": 0.8035630567276137,
+ "auroc_gain": 0.09970307860603222,
+ "drift_ok": true,
+ "margin_ok": false,
+ "passed": false,
+ "best_epoch": 3
+}

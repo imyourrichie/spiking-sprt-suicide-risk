@@ -1,0 +1,83 @@
+{
+ "data_dir": "/Users/imyourrichie/Library/CloudStorage/OneDrive-UniversityofSouthFlorida/GenAI/Final Proj/data",
+ "cache_dir": "/Users/imyourrichie/Library/CloudStorage/OneDrive-UniversityofSouthFlorida/GenAI/Final Proj/cache",
+ "runs_dir": "/Users/imyourrichie/Library/CloudStorage/OneDrive-UniversityofSouthFlorida/GenAI/Final Proj/runs",
+ "run_tag": "B2_sprt_tandem_oblivious",
+ "undo_substitutions": true,
+ "encoder_name": "mental/mental-roberta-base",
+ "max_tokens": 512,
+ "max_chunks": 8,
+ "embed_batch_size": 32,
+ "chunk_batch_size": 32,
+ "order_sprt": 5,
+ "width_lstm": 64,
+ "activation_output": "B2Bsqrt",
+ "activation_input": "sigmoid",
+ "trainable_encoding": true,
+ "oblivious": true,
+ "param_multiplet_loss": 0.6,
+ "param_llr_loss": 0.3,
+ "lr": 0.0001,
+ "weight_decay": 0.0,
+ "max_norm": 50000.0,
+ "class_balanced": true,
+ "batch_size": 16,
+ "max_epochs": 100,
+ "patience": 10,
+ "max_train_posts": 100,
+ "eval_batch_size": 16,
+ "alpha": 0.1,
+ "auroc_at": [
+  1,
+  3,
+  5
+ ],
+ "min_posts_subset": 3,
+ "length_buckets": [
+  [
+   1,
+   3
+  ],
+  [
+   4,
+   15
+  ],
+  [
+   16,
+   null
+  ]
+ ],
+ "latency_p": 0.15694461266687282,
+ "ece_bins": 10,
+ "order_tests": [
+  "reversed",
+  "shuffled"
+ ],
+ "folds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "run_synthetic_check": true,
+ "snn_run_tag": "main_proposal",
+ "smoke_users_per_label": 0,
+ "smoke_max_posts": 0,
+ "device": "cpu",
+ "fold": 1,
+ "seed": 0,
+ "model": "B2 SPRT-TANDEM (b97a011, adapted)",
+ "torch": "2.14.0",
+ "n_users": {
+  "fit": 240,
+  "val": 80,
+  "cal": 80,
+  "test": 100
+ }
+}

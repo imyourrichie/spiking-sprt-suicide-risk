@@ -1,0 +1,10 @@
+{
+ "variant": "A3_T1",
+ "auroc_post1": 0.5123456790123457,
+ "auroc_last": 0.7894983591186123,
+ "auroc_gain": 0.2771526801062666,
+ "drift_ok": true,
+ "margin_ok": true,
+ "passed": true,
+ "best_epoch": 3
+}

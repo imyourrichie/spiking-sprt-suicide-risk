@@ -1,0 +1,10 @@
+{
+ "variant": "A6",
+ "auroc_post1": 0.6602594155336772,
+ "auroc_last": 0.7896546335364901,
+ "auroc_gain": 0.12939521800281295,
+ "drift_ok": true,
+ "margin_ok": true,
+ "passed": true,
+ "best_epoch": 3
+}

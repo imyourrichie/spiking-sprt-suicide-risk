@@ -1,0 +1,10 @@
+{
+ "variant": "A2_1layer",
+ "auroc_post1": 0.6991717455852478,
+ "auroc_last": 0.8185654008438819,
+ "auroc_gain": 0.1193936552586341,
+ "drift_ok": true,
+ "margin_ok": true,
+ "passed": true,
+ "best_epoch": 3
+}
