@@ -1,7 +1,9 @@
 \section{Data}\label{sec:data}
 \paragraph{KDD~2023 (primary).} Lee et al.\ \citep{lee2023kdd} labelled every post of Reddit users from
-bipolar-disorder communities and r/SuicideWatch on four C-SSRS levels (Indicator, Ideation, Behavior, Attempt)
-\authornote{check the annotation procedure (who labelled, agreement) in the KDD 2023 paper and state it here}. After
+bipolar-disorder communities and r/SuicideWatch on four C-SSRS levels (Indicator, Ideation, Behavior, Attempt).
+Four trained annotators with a background in psychology labelled the posts under a psychiatrist's supervision and
+resolved disagreements by discussion; on 212 posts, their labels and those of two psychiatrists agreed with a
+Krippendorff's alpha of 0.88 for suicidality. After
 removing 86 duplicate rows, 818 users wrote 7{,}506 timestamped posts (median 7 per user, at most 30; median gap 13.0
 days). A user is at risk if any post is at Ideation or above (543 users, 66.4\%), and the first at-risk post is the
 \emph{onset} (median post 3). We do not use the subreddit, which would reveal the label. The data are available from

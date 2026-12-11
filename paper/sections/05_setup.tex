@@ -20,7 +20,8 @@ Everything ran on a CPU (Apple M3, 8 cores, 16\,GB; PyTorch 2.14.0, Python 3.13)
 training run takes 1--8 seconds and all models of one dataset about 30 minutes. Code, configurations and per-run
 results: \url{https://github.com/imyourrichie/spiking-sprt-suicide-risk}.
 
-\paragraph{Metrics.}\label{sec:metrics} The primary metric is eRisk's latency-weighted $F_1$ \citep{parapar2021erisk},
+\paragraph{Metrics.}\label{sec:metrics} The primary metric is the latency-weighted $F_1$ \citep{sadeque2018latency} used by eRisk
+\citep{parapar2021erisk},
 \begin{equation}\label{eq:flat}
   \begin{gathered}
     \Flat=F_1\Bigl(1-\operatorname*{median}_{u\in\mathrm{TP}}\pen(\hat k_u)\Bigr),\\

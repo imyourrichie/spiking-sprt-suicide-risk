@@ -11,10 +11,10 @@ twin, which they do.
 C-SSRS validation users, a lower learning rate with input dropout fixed the scale ($\tau$ 2.6 to 1.3) but lowered test
 $\Flat$ (0.328 vs.\ 0.394); a penalty on $|V|$, a jointly trained temperature or many more users would be needed.
 \emph{Leaks that do not learn:} $\beta_\ell$ and $\gamma$ end at 0.9 in every run, so they act as fixed
-hyperparameters. \emph{False alarms on long timelines:} a group-conditional conformal threshold per length group
-\addcite{Mondrian conformal prediction} needs at least 9 not-at-risk calibration users per group. \emph{A guarantee in
-expectation only:} with $n_0=44$, 37\% of deployments exceed $\alpha$ \addcite{training-conditional conformal
-guarantees}.
+hyperparameters. \emph{False alarms on long timelines:} a group-conditional (Mondrian) conformal threshold per length group
+\citep{vovk2013conditional} needs at least $1/\alpha-1=9$ not-at-risk calibration users per group. \emph{A guarantee in
+expectation only:} with $n_0=44$, the FAR itself exceeds $\alpha$ for 35\% of calibration sets; a guarantee that
+holds with probability $1-\delta$ \citep{vovk2013conditional,bates2021distribution} needs more calibration users.
 
 \paragraph{Threats to validity.} On KDD~2023 the user label is derived from the posts the model reads, and users never
 at risk come mostly from bipolar-disorder communities, so community style may help every model. C-SSRS has no

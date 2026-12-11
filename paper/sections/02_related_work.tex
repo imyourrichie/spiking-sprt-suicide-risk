@@ -1,27 +1,32 @@
 \section{Related work}\label{sec:related}
-% Red [cite: ...] markers show where literature is still to be added (set \draftmarksfalse in main.tex to hide them).
-
 \paragraph{Suicide risk from social media.} Gaur et al.\ \citep{gaur2019cssrs} released 500 Reddit users labelled by
 psychiatrists on the Columbia Suicide Severity Rating Scale (C-SSRS); SASI \citep{sawhney2022sasi} adds risk-averse
 abstention, but after reading the whole timeline. Lee et al.\ \citep{lee2023kdd} label every post of timestamped
-timelines. MentalRoBERTa \citep{ji2022mentalbert} provides domain-adapted post representations \addcite{CLPsych
-shared tasks}. We ask a different question: \emph{when} to alarm, at a controlled false-alarm rate.
+timelines, and the CLPsych 2019 shared task rates users' risk from Reddit posts \citep{zirikly2019clpsych}.
+MentalRoBERTa \citep{ji2022mentalbert} provides domain-adapted post representations. We ask a different question:
+\emph{when} to alarm, at a controlled false-alarm rate.
 
-\paragraph{Early risk detection.} The eRisk lab \citep{parapar2021erisk} scores systems that read a user's writings in
-order with $\Flat$; systems usually pair a classifier with a hand-set decision rule \addcite{eRisk overviews;
-representative systems}. We replace that rule with a learned test and a threshold that carries a guarantee.
+\paragraph{Early risk detection.} Early-risk test collections \citep{losada2016test} and the eRisk lab \citep{parapar2021erisk}
+score systems that read a user's writings in order, now with the latency-weighted $\Flat$ \citep{sadeque2018latency};
+many systems pair a
+classifier with a hand-set rule such as a fixed probability cutoff \citep{losada2016test,trotzek2020utilizing}. We
+replace that rule with a learned test and a threshold that carries a guarantee.
 
 \paragraph{Learned sequential tests.} SPRT-TANDEM \citep{ebihara2021sprt} estimates the LLR of dependent sequences from
 class posteriors over windows of $N+1$ observations and accumulates it without forgetting; LSEL
 \citep{miyagawa2021lsel} is a consistent loss for the LLR with an ``oblivious'' variant that keeps only the latest
-window. Our accumulator is a leaky neuron, an exponentially weighted SPRT \addcite{CUSUM / EWMA change detection}, and
-this difference decides which model alarms late (Section~\ref{sec:res-growth}).
+window. Our accumulator is a leaky neuron: it sums per-post LLRs but forgets old evidence exponentially, like an
+EWMA chart \citep{roberts1959control} on the LLR (CUSUM \citep{page1954continuous} forgets by resetting at zero instead).
+Forgetting decides which model alarms late (Section~\ref{sec:res-growth}).
 
 \paragraph{Spiking networks.} SNNs of LIF neurons are trained with surrogate gradients \citep{neftci2019surrogate}, and
-PLIF \citep{fang2021plif} learns the membrane time constant, as we do. We found no SNN for suicide-risk detection, and
-none trained so that a neuron's potential is an LLR.
+PLIF \citep{fang2021plif} learns the membrane time constant, as we do. We found no SNN for suicide-risk detection from
+text (one for suicide ideation \citep{francis2025suicide} uses brain MRI), and none trained with an LLR loss so that a
+neuron's potential estimates the LLR; earlier spiking models derive log-odds dynamics analytically
+\citep{deneve2008bayesian}.
 
 \paragraph{Calibration and conformal risk control.} Temperature scaling \citep{guo2017calibration} recalibrates
 over-confident networks with one parameter. Conformal risk control \citep{angelopoulos2024crc} bounds the expectation
-of any bounded loss that is monotone in a threshold, from exchangeability alone; we apply it to the loss ``this user is
-ever flagged'' \addcite{conformal methods for sequential alarms, if any}.
+of any bounded loss that is monotone in a threshold, from exchangeability alone; Schirmer et al.\
+\citep{schirmer2026online} use it to calibrate the threshold of an online alarm for unsafe LLM outputs. We apply it in
+the same way to the loss ``this user is ever flagged''; to our knowledge this is new for early risk detection.

@@ -51,18 +51,19 @@ the runs change.
 
 Two commands mark open items, and they show in colour in the PDF:
 
-- `\addcite{...}` (red): a citation still to be added, with a note on what to cite. Most are in the introduction and
-  related work.
-- `\authornote{...}` (blue): something for the author to check: the KDD 2023 annotation procedure and the AI tool
-  declaration.
+- `\addcite{...}` (red): a citation still to be added, with a note on what to cite. None are left.
+- `\authornote{...}` (blue): something for the author to check. One is left: the AI tool declaration.
 
 Set `\draftmarksfalse` in `main.tex` to hide both. Before submitting, list what is left with
 `grep -n 'addcite\|authornote' sections/*.tex`.
 
 ## References to verify
 
-`references.bib` holds the references from the proposal. These entries were added while writing and should be
-checked against the original sources before submission:
+`references.bib` holds the references from the proposal. The 15 entries added on 2026-12-11 to fill the citation
+gaps (from `dechoudhury2016shifts` to `deneve2008bayesian`, at the end of the file) had their DOIs checked against
+Crossref (the arXiv one against arxiv.org). The KDD 2023 annotation details in the Data section were checked against
+the paper's arXiv version (sections 3.2 and 3.3.1, Table 2). These entries, added earlier while writing, should still
+be checked against the original sources before submission:
 
 | Key | What it is |
 |---|---|
@@ -79,8 +80,8 @@ checked against the original sources before submission:
   work, method, experimental setup, results, ablations, limitations and failure analysis, conclusion, references,
   contribution table and AI tool declaration. A data section and an appendix were added.
 - Length: the main text, including the contribution table and the AI tool declaration, ends on page 6 (limit: 4–6
-  pages excluding references), with about a third of a column to spare for the citations still to be added. Keep
-  it there: anything new in the main text has to replace something.
+  pages excluding references), with every citation in place and the references starting on the same page. Keep it
+  there: anything new in the main text has to replace something.
 - The main text has three compact tables (`tables/main_compact`, `rule_compact`, `ablation_compact`, made by
   `make_paper_tables.py`) and one figure (`figures/kdd2023_score_growth_col.pdf`, the column-width version made by
   `scripts/make_figures.py`). Every other table and figure, the derivations and the setup details are in the

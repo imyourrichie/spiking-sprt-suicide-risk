@@ -164,7 +164,9 @@ distribution function of the peaks of users not at risk. The $F_0(S_i)$ are inde
 order statistic is $\mathrm{Beta}(j,n_0-j+1)$, so $\mathrm{FAR}\mid\text{calibration}\sim\mathrm{Beta}(k^\star+1,
 n_0-k^\star)$, and the rate observed on $m$ test users is beta-binomial divided by $m$, with the variance
 in~\eqref{eq:betabinom}. For KDD~2023 ($a=4$, $b=41$, $m=55$) this predicts a per-run SD of 0.057 and 37\% of runs above
-$\alpha$ by chance; for C-SSRS ($a=3$, $b=31$, $m\approx41.5$) 0.065 and 32\%. The $z$-test treats the five folds as
+$\alpha$ by chance; for C-SSRS ($a=3$, $b=31$, $m\approx41.5$) 0.065 and 32\%. The FAR itself exceeds $\alpha$ for
+$P(\mathrm{Beta}(4,41)>0.1)=P(\mathrm{Bin}(44,0.1)\le3)=35\%$ of calibration sets on KDD~2023, the binomial
+tail behind training-conditional guarantees \citep{vovk2013conditional}. The $z$-test treats the five folds as
 independent (they share no test users; their calibration users overlap). The guarantee holds on average over
 calibration sets and over all users not at risk; it says nothing about a single fold, about users of a particular
 timeline length, or about misses.
