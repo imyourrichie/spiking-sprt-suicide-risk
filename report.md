@@ -1,6 +1,6 @@
 # Results report
 
-Generated 2026-12-10 20:11 by `scripts/build_report.py` from the saved runs; do not edit by hand (every notebook rebuilds it in its last cell). Data from `.`, runs from `.`. Deviations from the proposal and every use of the test set are in `CHANGES_FROM_PROPOSAL.md`.
+Generated 2026-12-10 20:14 by `scripts/build_report.py` from the saved runs; do not edit by hand (every notebook rebuilds it in its last cell). Data from `.`, runs from `.`. Deviations from the proposal and every use of the test set are in `CHANGES_FROM_PROPOSAL.md`.
 
 ## Overview
 

@@ -126,7 +126,8 @@ def recall_by_history(runs: Path, data: Path, out: Path, models: dict = MODELS, 
     top = float(np.nanmax(df["recall"].to_numpy(float))) if df["recall"].notna().any() else 0.5
     ax.set_ylim(0, max(65, min(112, top * 100 + 12)))       # headroom for the value labels
     ax.set_yticks(range(0, 101, 20))
-    ax.legend(ncol=min(len(labels), 6), frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(0, 1.13),
+    ncol = len(labels) if len(labels) <= 4 else (len(labels) + 1) // 2   # more than 4 entries: two rows, so it fits
+    ax.legend(ncol=ncol, frameon=False, fontsize=8, loc="lower left", bbox_to_anchor=(0, 1.0),
               handlelength=1.2, columnspacing=1.2, labelcolor=INK)
     fig.tight_layout()
     fig.savefig(out / f"{name}.pdf", metadata={"CreationDate": None})
