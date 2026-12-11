@@ -17,10 +17,11 @@ we read the direction of each effect on both datasets and the fold counts.
 \textbf{A1, sigmoid units instead of spikes:} $\Flat$ is lower by 0.027 and 0.054 with the same calibration, so
 spiking costs no accuracy and adds none.
 \textbf{A2, depth and recurrence:} one layer is clearly worse on C-SSRS ($\Flat$ $-0.134$, worse in all 5 folds);
-removing the recurrent weights changes almost nothing, so memory lives in the carried state and the output leak.
+removing the recurrent weights barely changes $\Flat$ and AUROC, so memory lives mainly in the carried state and the
+output leak.
 \textbf{A3, time steps:} with $T=1$ the read-out is binary and AUROC@1 drops ($-0.044$ and $-0.096$, worse in all 5
-folds); $T=8$ doubles the operations without a gain.
-\textbf{A4, no forgetting ($\gamma=1$):} alarms come later (by 0.8 and 3.1 posts, in all 5 folds), $\Flat$ falls by
+folds); $T=8$ doubles the operations for slightly earlier alarms on KDD~2023 only ($\Flat$ $+0.012$).
+\textbf{A4, no forgetting ($\gamma=1$):} alarms come later (by 0.8 and 3.1 posts, and never earlier in any fold), $\Flat$ falls by
 0.042 and 0.075, and $\tau$ rises to 3.05 and 7.67. With B2 versus B2-obl, this is the clearest mechanism in our
 results: one threshold needs a bounded accumulator.
 \textbf{A6, generic encoder:} roberta-base \citep{liu2019roberta} lowers AUROC by only 0.016 on KDD~2023.

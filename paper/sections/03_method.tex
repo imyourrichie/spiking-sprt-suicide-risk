@@ -36,9 +36,9 @@ $\partial s/\partial u:=g(u-\vartheta)$, $g(z)=1/(1+\pi^2z^2)$.
 \paragraph{Leaky output neuron.}\label{sec:output} Let $r_k\in\{0,\dots,T\}^h$ count the spikes of layer 2 during post
 $k$. A non-spiking leaky neuron sums the evidence $e_k$ of each post,
 \begin{equation}\label{eq:output}
-  e_k=w^\top r_k+c,\qquad V_k=\gamma V_{k-1}+e_k=\sum_{j=1}^{k}\gamma^{\,k-j}e_j,
+  e_k=w^\top r_k+w_0,\qquad V_k=\gamma V_{k-1}+e_k=\sum_{j=1}^{k}\gamma^{\,k-j}e_j,
 \end{equation}
-with $V_0=0$ and a learnable $\gamma=\sigma(g)$ initialised at 0.9. With $\gamma=1$ and $e_j$ the per-post LLR, $V_k$ is
+with $V_0=0$ and a learnable $\gamma=\sigma(a_\gamma)$ initialised at 0.9. With $\gamma=1$ and $e_j$ the per-post LLR, $V_k$ is
 the SPRT statistic. With $\gamma<1$ old evidence fades (half-life 6.6 posts at $\gamma=0.9$) and the mean and variance
 of $V_k$ settle after about $1/(1-\gamma)=10$ posts, whereas for $\gamma=1$ both grow linearly in $k$
 (Appendix Equation~\eqref{eq:moments}). A bounded score lets one threshold serve timelines of every length.
@@ -54,7 +54,7 @@ where $M_c$ is the number of training users of class $c$: every prefix is a trai
 and both classes count equally. Its population minimiser is the LLR of the prefix (the prior is removed by the class
 balancing and added back below). We minimise $\mathcal{L}=\LSEL(V)+\eta\,\LSEL(e)$ with $\eta=0.1$, which also asks each
 post's evidence to be a log-odds by itself \citep{ebihara2021sprt}. Mini-batches of 16 users weight user $i$ by
-$N/(2M_{y_i})$, an unbiased estimate of~\eqref{eq:lsel}.
+$M/(2M_{y_i})$, with $M=M_0+M_1$, an unbiased estimate of~\eqref{eq:lsel}.
 
 \paragraph{Risk probability.}\label{sec:prob} Adding the prior log-odds back gives the predicted risk
 \begin{equation}\label{eq:prob}

@@ -35,7 +35,8 @@ last post is partial and later posts are missing; we keep and flag them, and res
 ``like'' by ``Hyperactive behavior'' about 1{,}600 times; we undo the two unambiguous replacements (``like'' and
 ``left''). The repair made no measurable difference on test users (AUROC 0.766 vs.\ 0.762, $p=0.39$).
 
-\paragraph{Splits.} The fold assignment is stored with the data, so every model and seed sees exactly the same users,
+\paragraph{Splits.} The fold assignment is written with the prepared data (\texttt{users.csv}, regenerated
+deterministically by the preparation scripts), so every model and seed sees exactly the same users,
 which makes paired comparisons possible. On KDD~2023 each fold has 393 fit, 131 validation, 130--131 calibration and
 163--164 test users, with exactly $n_0=44$ calibration users not at risk.
 
@@ -85,7 +86,9 @@ TANDEM estimate is
 and $\hat\lambda_t=\ell(x_{1:t})$ for $t\le N+1$, with $\ell(\cdot)$ the LSTM's class log-odds after a window: the first
 sum adds every full window, the second removes the overlaps counted twice, which is exact if each post depends only on
 the previous $N$. B2-obl keeps only the latest window, $\hat\lambda_t=\ell(x_{t-N:t})$. Three adaptations were needed:
-zero-padding with masking for timelines of 1 to 292 posts (exact, since the model only looks backwards; checked), the
+zero-padding with masking for timelines of 1 to 292 posts (exact for the scores, since the model only looks backwards;
+checked; the multiplet loss still counts the windows that run into the padding, so B2's training, not its evaluation,
+depends slightly on the batch), the
 SNN's class weights in both losses (without weights and with equal lengths our losses equal theirs exactly), and our
 one-sided alarm and threshold instead of their two-sided thresholds. B2 uses the SNN's batches of 16 users with early
 stopping rather than the authors' batch size of 150, which would give two updates per epoch here. B3 is the SNN trained

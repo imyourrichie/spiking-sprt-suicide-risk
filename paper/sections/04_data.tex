@@ -4,8 +4,8 @@ bipolar-disorder communities and r/SuicideWatch on four C-SSRS levels (Indicator
 Four trained annotators with a background in psychology labelled the posts under a psychiatrist's supervision and
 resolved disagreements by discussion; on 212 posts, their labels and those of two psychiatrists agreed with a
 Krippendorff's alpha of 0.88 for suicidality. After
-removing 86 duplicate rows, 818 users wrote 7{,}506 timestamped posts (median 7 per user, at most 30; median gap 13.0
-days). A user is at risk if any post is at Ideation or above (543 users, 66.4\%), and the first at-risk post is the
+removing 86 duplicate rows, 818 users wrote 7{,}506 timestamped posts (median 7 per user, at most 30; pooled median gap
+13.0 days). A user is at risk if any post is at Ideation or above (543 users, 66.4\%), and the first at-risk post is the
 \emph{onset} (median post 3). We do not use the subreddit, which would reveal the label. The data are available from
 the authors on request \citep{lee2023kddcode}; our use is governed by an IRB process that does not allow sharing them.
 
@@ -15,7 +15,7 @@ or post labels, so time is the number of posts read (median 8, at most 292).
 
 \paragraph{Splits and ethics.} Users, never posts, are split: five label-stratified test folds (seed 2026), with the
 other users of each fold split 60/20/20 into fit, validation (early stopping, temperature, B1's regularisation) and
-calibration users (the threshold): 393/131/130/164 users per fold with $n_0=44$ on KDD~2023, 240/80/80/100 with
+calibration users (the threshold): 393/131/130--131/163--164 users per fold with $n_0=44$ on KDD~2023, 240/80/80/100 with
 $n_0=33$ on C-SSRS. Appendix~\ref{app:data} gives full statistics (Table~\ref{tab:data}) and the cleaning steps. We
 quote no posts, replace user identifiers with new pseudonyms, and treat the models as research prototypes, not tools
 for automated decisions about individuals.

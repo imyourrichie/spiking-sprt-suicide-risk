@@ -17,7 +17,7 @@ with the authors' default settings on early detection in every fold, but it does
 SPRT-TANDEM or its non-spiking twin by more than one standard deviation, and its raw probabilities are worse calibrated.
 It matches the twin's detection with about 7–8× fewer operations per post. The ablations show which parts matter
 (depth, the number of time steps per post, the output leak) and which do not (recurrence, the domain-specific
-encoder). Full analysis: [`report.md`](report.md) and the paper draft in [`paper/`](paper/).
+encoder). Full analysis: [`report.md`](report.md) and the report in [`paper/`](paper/).
 
 | Test users, mean ± SD over 15 runs (B1: 5) | F_lat KDD 2023 | AUROC KDD 2023 | FAR KDD 2023 | F_lat C-SSRS | AUROC C-SSRS | FAR C-SSRS |
 |---|---|---|---|---|---|---|
@@ -242,8 +242,10 @@ patience 10, α = 0.10, 5 folds × 3 seeds) are in the `Config` dataclass of eac
 * **Hardware.** Every reported result was computed on a CPU (Apple M3, 8 cores, 16 GB, macOS 26), PyTorch 2.14.0.
 * **Determinism.** On one machine and PyTorch version the runs are deterministic (a re-run of the C-SSRS SNN
   reproduced F_lat 0.394 and AUROC 0.766 exactly). Across PyTorch versions results differ by up to about 0.01.
-* **Test set.** Every evaluation on test users is logged in `CHANGES_FROM_PROPOSAL.md` (section 8, runs 1–29); all
-  choices were made on validation users.
+* **Test set.** Every evaluation on test users is logged in `CHANGES_FROM_PROPOSAL.md` (section 8, runs 1–29). On KDD 2023
+  every choice was made on validation users before its single test evaluation; on Reddit C-SSRS two choices were
+  made after seeing test results (the training settings and the default B2 version), and both outcomes are reported
+  (change log, sections 6 and 8; paper, appendix B).
 
 ## History and provenance
 

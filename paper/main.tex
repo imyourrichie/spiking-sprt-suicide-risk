@@ -1,5 +1,5 @@
 % Spiking Networks as Learned Sequential Tests for Early, Calibrated Suicide-Risk Alerts
-% CIS 6930 final report (draft). Written for pdfLaTeX + BibTeX (Overleaf's default); tested with Tectonic.
+% CIS 6930 final report. Written for pdfLaTeX + BibTeX (Overleaf's default); tested with Tectonic.
 % Tables in tables/ and figures in figures/ are generated from the saved runs by scripts/make_paper_tables.py;
 % do not edit them by hand. See README.md in this folder.
 \documentclass[10pt,twocolumn,letterpaper]{article}
@@ -34,6 +34,7 @@
 \setcounter{topnumber}{3}
 \setcounter{dbltopnumber}{3}
 \setcounter{totalnumber}{6}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}  % space around [h] floats (the contribution table)
 \setlist{itemsep=1pt,topsep=3pt,parsep=0pt,leftmargin=*}
 
 % ---- section headings: the spacing of the NeurIPS style file (neurips_2023.sty) -------------------------------------
@@ -61,7 +62,7 @@
 
 % ---- draft markers: set \draftmarksfalse to hide them in the submitted version ----------------------------------
 \newif\ifdraftmarks
-\draftmarkstrue
+\draftmarksfalse
 \newcommand{\addcite}[1]{\ifdraftmarks\textcolor{red}{\,[cite: #1]}\fi}
 \newcommand{\authornote}[1]{\ifdraftmarks\textcolor{blue}{\,[Note: #1]}\fi}
 

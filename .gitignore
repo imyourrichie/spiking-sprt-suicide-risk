@@ -58,3 +58,6 @@ __pycache__/
 .venv/
 venv/
 /report_without_data.md
+
+# The submitted report PDF (built from paper/; uploaded to Canvas, not kept in the repository)
+/tran_report.pdf

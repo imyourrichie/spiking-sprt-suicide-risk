@@ -11,7 +11,7 @@ the model.
     \node[box] (p) {Posts $m_1,\dots,m_K$\\in time order};
     \node[box, right=of p] (e) {Frozen\\\mbox{MentalRoBERTa,}\\mean-pooled, z-scored\\$x_k\in\R^{768}$};
     \node[box, right=of e, fill=snnblue!18] (s) {2 recurrent LIF layers\\$h=128$ each\\$T=4$ steps per post};
-    \node[box, right=of s, fill=snnblue!18] (o) {Leaky output neuron\\$e_k=w^\top r_k+c$\\$V_k=\gamma V_{k-1}+e_k$};
+    \node[box, right=of s, fill=snnblue!18] (o) {Leaky output neuron\\$e_k=w^\top r_k+w_0$\\$V_k=\gamma V_{k-1}+e_k$};
     \node[box, right=of o] (a) {Alarm at the first $k$\\with $V_k>\thetahat$};
     \node[box, below=4mm of a, fill=white] (c) {$\thetahat$: conformal risk\\control on calibration\\users not at risk};
     \node[box, below=4mm of o, fill=white] (l) {Trained with LSEL\\after every post:\\$V_k\approx$ LLR of $x_{1:k}$};
@@ -138,9 +138,9 @@ e_j=\sum_{k\ge j}\gamma^{k-j}\,\partial\mathcal{L}/\partial V_k+\eta\,\partial\L
 set the network can separate the training users, and the loss keeps falling as $|V|$ grows on them, so nothing in the
 objective stops the scores from becoming too large; we observe exactly this (Figure~\ref{fig:training}).
 
-\paragraph{Mini-batches.} Batches of $B=16$ users weight user $i$ by $w_{y_i}=N/(2M_{y_i})$, with $N$ the number of
+\paragraph{Mini-batches.} Batches of $B=16$ users weight user $i$ by $w_{y_i}=M/(2M_{y_i})$, with $M=M_0+M_1$ the number of
 training users. The batch loss $\frac1B\sum_{i}w_{y_i}L_i$, with $L_i=\frac{1}{K_i}\sum_k\ell(V_{i,k};y_i)$, is an
-unbiased estimate of~\eqref{eq:lsel}, because $\frac1N\sum_iw_{y_i}L_i=\frac12\sum_c\frac{1}{M_c}\sum_{i:y_i=c}L_i$.
+unbiased estimate of~\eqref{eq:lsel}, because $\frac1M\sum_iw_{y_i}L_i=\frac12\sum_c\frac{1}{M_c}\sum_{i:y_i=c}L_i$.
 
 \paragraph{Alternatives we did not choose.} The LLLR loss of \citep{ebihara2021sprt}, $|y-\sigma(\lambda)|$, is bounded,
 but its pointwise expectation $p(x\mid1)(1-\sigma(V))+p(x\mid0)\sigma(V)$ is linear in $\sigma(V)$ and is minimised at

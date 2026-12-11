@@ -16,7 +16,7 @@ Appendix~\ref{app:paired}, and further figures and tables in Appendix~\ref{app:r
 
 \begin{table}[t]
   \centering
-  \caption{The pre-registered hypothesis rule: the SNN's mean advantage against each rule target, next to the larger of
+  \caption{The hypothesis rule fixed in the proposal: the SNN's mean advantage against each rule target, next to the larger of
   the two models' across-run SDs (bold: advantage larger than one SD). The rule needs both columns in bold against
   every target; it is met against none.}
   \label{tab:rule}
@@ -31,7 +31,7 @@ B2-obl on both criteria and differs from A1 by far less than one SD (Table~\ref{
 verdict.
 
 \paragraph{All models rank users alike; they differ in when they decide.}\label{sec:res-earliness} AUROC after all
-posts lies between 0.674 and 0.710 for every model on KDD~2023 (0.748--0.775 on C-SSRS); the SNN's improves as posts
+posts lies between 0.675 and 0.710 for every model in Table~\ref{tab:main} on KDD~2023 (0.748--0.775 on C-SSRS); the SNN's improves as posts
 arrive (0.567 after one post, 0.692 after all), as an accumulator's should. What separates the models is timing:
 correct alarms come after a median of 1.1 posts for B1, 5.2 for the SNN and B2-obl, and 8.5 for B2. Because the latency
 penalty is zero at the first post, B1 has the highest $\Flat$ (0.374) with the lowest $F_1$ (0.377), while the SNN loses
@@ -42,7 +42,8 @@ Figure~\ref{fig:recall}).
   \centering
   \includegraphics[width=\linewidth]{figures/kdd2023_score_growth_col.pdf}
   \caption{Median score size $|V_k|$ after $k$ posts on KDD~2023 (test users still posting at post $k$; the right end
-  is noisy). Default B2 never forgets, so its score keeps growing; the SNN's leak and the oblivious B2 keep it bounded.}
+  is noisy). Default B2 never forgets, so its score keeps growing; the SNN's leak slows the growth and the oblivious B2 keeps it
+  flat.}
   \label{fig:growth}
 \end{figure}
 
@@ -51,9 +52,9 @@ $\Flat$ (0.199). Its score spreads like a random walk: median $|V_k|$ reaches 2.
 and 0.5--1 for B2-obl (Figure~\ref{fig:growth}). The conformal threshold is set by the calibration users' peaks, which
 long timelines push up; short timelines then reach it late, and B2's false alarms concentrate on long timelines (FAR
 0.025 for 1--3 posts, 0.319 for 11 or more). On C-SSRS, with up to 292 posts, B2's $\Flat$ falls to 0.114. Removing the
-SNN's leak reproduces the effect (A4). The SNN's advantage over B2 is that of a bounded score, which B2-obl shares.
+SNN's leak delays its alarms too (A4). The SNN's advantage over B2 is that of a bounded score, which B2-obl shares.
 
-\paragraph{The false-alarm guarantee holds.}\label{sec:res-far} The conformal rule predicts an expected FAR of 0.089 on
+\paragraph{False alarms are consistent with the guarantee.}\label{sec:res-far} The conformal rule predicts an expected FAR of 0.089 on
 KDD~2023 with a per-run SD of 0.057. The SNN's FAR is $0.108\pm0.069$ ($z=0.75$, well below 1.645), and all 13 models
 are consistent with the guarantee on both datasets (Appendix Table~\ref{tab:far}). The guarantee is marginal over
 users, though: the SNN falsely flags users with 11 or more posts 3.5 times as often as users with 1--3 (0.159 vs.\

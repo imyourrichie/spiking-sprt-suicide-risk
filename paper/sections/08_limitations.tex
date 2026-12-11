@@ -2,7 +2,7 @@
 \paragraph{Why the hypothesis fails.} (1) \emph{Calibration.} LSEL's minimiser is the LLR only at the population
 optimum; on a few hundred training users the network lowers its loss by inflating $|V|$. (2) \emph{Earliness.} An
 accumulator's score starts small and grows, so it cannot beat a first-post decision under a metric that does not
-penalise one. (3) \emph{A shared ceiling.} All models rank users within about 0.04 AUROC of one another: the frozen,
+penalise one. (3) \emph{A shared ceiling.} All models in Table~\ref{tab:main} rank users within about 0.04 AUROC of one another: the frozen,
 mean-pooled post vectors limit what any of them can detect. (4) \emph{No temporal structure for spikes to use.} Ranking
 does not depend on post order (A7) and real time gaps do not help (A8), so spiking dynamics can at best match the
 twin, which they do.
@@ -18,5 +18,5 @@ holds with probability $1-\delta$ \citep{vovk2013conditional,bates2021distributi
 
 \paragraph{Threats to validity.} On KDD~2023 the user label is derived from the posts the model reads, and users never
 at risk come mostly from bipolar-disorder communities, so community style may help every model. C-SSRS has no
-timestamps and an unverified post order (tested by A7). B2 uses the authors' untuned defaults. Operation counts are not
-energy measurements, and the encoder is not spiking.
+timestamps and an unverified post order (tested by A7). Neither B2 nor the SNN was tuned on these data. Operation counts are not energy measurements, and the encoder is not
+spiking.

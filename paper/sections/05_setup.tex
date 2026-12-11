@@ -7,17 +7,18 @@ running mean of the post vectors, trained on every prefix with the same class-ba
 per fold on validation users from nine values in $[10^{-4},1]$. \textbf{B2}: SPRT-TANDEM, the authors' code at commit
 \texttt{b97a011} \citep{sprttandemcode} with their default settings (an LSTM of width 64 over windows of $N+1=6$ posts,
 their losses, AdamW with learning rate $10^{-4}$), adapted to timelines of different lengths with masking, class
-weights and our one-sided alarm, and not tuned. Its TANDEM formula adds the evidence of every window and never
+weights and our one-sided alarm. Like the SNN's settings, which were fixed in the proposal, B2's were not tuned
+on these data; only B1's single regularisation parameter is chosen on validation users. Its TANDEM formula adds the evidence of every window and never
 forgets; \textbf{B2-obl}, the oblivious variant \citep{miyagawa2021lsel}, keeps only the latest window.
 \textbf{B3}: the SNN trained with cross-entropy on the last post only. Details: Appendix~\ref{app:setup}.
 
 \paragraph{Training, seeds and hardware.} SNN, A1 and B3 use Adam with learning rate $10^{-3}$, batches of 16 users, at
-most 100 epochs with early stopping on the validation loss (patience 10), gradient clipping at norm 1, no dropout, and
-training on each timeline's first 100 posts (evaluation on all posts); $L=2$, $h=128$, $T=4$, $\vartheta=1$, $\eta=0.1$,
+most 100 epochs with early stopping on the validation loss (patience 10), gradient clipping at norm 1 and no dropout;
+SNN and A1 train on each timeline's first 100 posts and B3 on full timelines (evaluation on all posts); $L=2$, $h=128$, $T=4$, $\vartheta=1$, $\eta=0.1$,
 $\alpha=0.10$, all fixed in the proposal (Table~\ref{tab:hparams}). Each network runs 5 folds $\times$ 3 seeds (0, 1,
 2), 15 runs; B1 is deterministic (5 runs). Seeds for Python, NumPy and PyTorch are set and saved with each run.
 Everything ran on a CPU (Apple M3, 8 cores, 16\,GB; PyTorch 2.14.0, Python 3.13): after the posts are encoded once, a
-training run takes 1--8 seconds and all models of one dataset about 30 minutes. Code, configurations and per-run
+training run takes under 11 seconds and all models of one dataset about 30 minutes. Code, configurations and per-run
 results: \url{https://github.com/imyourrichie/spiking-sprt-suicide-risk}.
 
 \paragraph{Metrics.}\label{sec:metrics} The primary metric is the latency-weighted $F_1$ \citep{sadeque2018latency} used by eRisk

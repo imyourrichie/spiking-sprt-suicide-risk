@@ -1,20 +1,20 @@
 # Report (LaTeX)
 
 The course report: *Spiking Networks as Learned Sequential Tests for Early, Calibrated Suicide-Risk Alerts*.
-The main text (abstract to AI tool declaration) fits in 6 pages; the references start on page 6 and the appendix
-follows. The longer first draft, with everything in the main text, is kept at the git tag `report-long-draft`.
+This is the submitted version. The main text (abstract to AI tool declaration) fits in 6 pages; the references start
+on page 7 and the appendix follows. The longer first draft, with everything in the main text, is kept at the git tag `report-long-draft`.
 
 ## Compile
 
 **Overleaf.** Zip the *contents* of this folder (so that `main.tex` sits at the top level of the zip), then choose
 New Project → Upload Project, and keep the default settings (pdfLaTeX; BibTeX runs automatically). Only standard
-TeX Live packages are used and every `.tex`/`.bib` file is plain ASCII. The draft was compiled with Tectonic (below),
+TeX Live packages are used and every `.tex`/`.bib` file is plain ASCII. The report was compiled with Tectonic (below),
 not yet on Overleaf itself.
 
 **Locally.** Either of these, run inside this folder:
 
 ```bash
-tectonic -X compile main.tex        # what the draft was tested with (no errors, no overfull boxes)
+tectonic -X compile main.tex        # what the report was tested with (no errors, no overfull boxes)
 latexmk -pdf main.tex               # TeX Live / MacTeX
 ```
 
@@ -49,13 +49,9 @@ the runs change.
 
 ## Draft markers
 
-Two commands mark open items, and they show in colour in the PDF:
-
-- `\addcite{...}` (red): a citation still to be added, with a note on what to cite. None are left.
-- `\authornote{...}` (blue): something for the author to check. One is left: the AI tool declaration.
-
-Set `\draftmarksfalse` in `main.tex` to hide both. Before submitting, list what is left with
-`grep -n 'addcite\|authornote' sections/*.tex`.
+`\addcite{...}` (red: a citation to add) and `\authornote{...}` (blue: something for the author to check) mark open
+items while writing. None is left, and `\draftmarksfalse` in `main.tex` hides both; set it to `\draftmarkstrue`
+while editing and list open items with `grep -n 'addcite\|authornote' sections/*.tex`.
 
 ## References to verify
 
@@ -80,8 +76,8 @@ be checked against the original sources before submission:
   work, method, experimental setup, results, ablations, limitations and failure analysis, conclusion, references,
   contribution table and AI tool declaration. A data section and an appendix were added.
 - Length: the main text, including the contribution table and the AI tool declaration, ends on page 6 (limit: 4–6
-  pages excluding references), with every citation in place and the references starting on the same page. Keep it
-  there: anything new in the main text has to replace something.
+  pages excluding references), with every citation in place. Keep it there: anything new in the main text has to
+  replace something.
 - The main text has three compact tables (`tables/main_compact`, `rule_compact`, `ablation_compact`, made by
   `make_paper_tables.py`) and one figure (`figures/kdd2023_score_growth_col.pdf`, the column-width version made by
   `scripts/make_figures.py`). Every other table and figure, the derivations and the setup details are in the

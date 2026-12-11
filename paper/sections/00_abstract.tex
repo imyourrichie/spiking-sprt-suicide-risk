@@ -6,8 +6,8 @@ network (SNN) whose output neuron's potential estimates the LLR, and set its ala
 control so that the expected false-alarm rate is at most $\alpha=0.10$. On 818 Reddit users with timestamped,
 post-level suicide-risk labels (KDD~2023), replicated on 500 users of Reddit C-SSRS, this \emph{Spiking SPRT} does not
 raise earlier and better-calibrated alarms than a non-spiking sequential test (SPRT-TANDEM) and an
-architecture-matched non-spiking twin. Its false alarms stay within the guarantee and its bounded score beats the
-default SPRT-TANDEM on the latency-weighted $\Flat$ (0.299 vs.\ 0.199), but it is less well calibrated, does not beat
+architecture-matched non-spiking twin. Its false-alarm rate is consistent with the guarantee and its bounded score beats the
+default SPRT-TANDEM on the latency-weighted $\Flat$ (0.299 vs.\ 0.199), but its raw probabilities are less well calibrated, it does not beat
 the oblivious SPRT-TANDEM or its twin and, like every model, flags risk only after it is written about. Spikes cost no
 accuracy and need 7.8 times fewer operations than the twin.
 \end{abstract}

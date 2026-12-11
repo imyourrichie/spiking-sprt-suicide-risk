@@ -1,8 +1,7 @@
 \section{Conclusion}\label{sec:conclusion}
-A Spiking SPRT, a recurrent SNN whose leaky output neuron is trained to track the LLR and alarms at a conformal
-threshold, does not raise earlier or better-calibrated suicide-risk alarms than SPRT-TANDEM or its non-spiking twin on
-two Reddit datasets, so the hypothesis is rejected. Three findings stand: a conformal threshold on peak scores gives
-sequential alarms a false-alarm guarantee that holds, with a beta-binomial yardstick to check it; one threshold needs a
+The Spiking SPRT does not raise earlier and better-calibrated suicide-risk alarms than SPRT-TANDEM or its non-spiking
+twin on two Reddit datasets, so the hypothesis is rejected. Three findings stand: a conformal threshold on peak scores
+gives sequential alarms a false-alarm guarantee, and the observed rates are consistent with it; one threshold needs a
 bounded accumulator; and spikes cut the sequential arithmetic 7--8 times at no cost in accuracy. Every model detects
 risk only after it is written about; better post representations, length-aware thresholds and a scale-regularised
 loss are the next steps.
