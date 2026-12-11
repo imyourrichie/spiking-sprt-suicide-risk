@@ -247,14 +247,6 @@ patience 10, α = 0.10, 5 folds × 3 seeds) are in the `Config` dataclass of eac
   made after seeing test results (the training settings and the default B2 version), and both outcomes are reported
   (change log, sections 6 and 8; paper, appendix B).
 
-## History and provenance
-
-The work started on 2026-11-09 (data review) and is documented day by day in the change log at the end of
-[`CHANGES_FROM_PROPOSAL.md`](CHANGES_FROM_PROPOSAL.md), which also records which run produced each number. The
-project was put under version control on 2026-12-10; the commits from then on show the final clean-up, the
-repository files and the paper. Base code: SPRT-TANDEM-PyTorch at commit `b97a011` (see
-[`CONTRIBUTIONS.md`](CONTRIBUTIONS.md)).
-
 ## AI tool declaration
 
 I used Claude (Anthropic) as a coding assistant to implement, test and debug the notebooks and scripts, to check
