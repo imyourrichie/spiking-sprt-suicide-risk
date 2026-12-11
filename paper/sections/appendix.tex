@@ -197,7 +197,8 @@ From the repository root (README.md gives details and the data instructions):
   \item \texttt{scripts/smoke\_test.sh}: the whole pipeline on made-up data in the KDD~2023 format, about 1--2 minutes on
     a CPU, no data needed.
   \item \texttt{python3 scripts/build\_report.py} and \texttt{python3 scripts/make\_paper\_tables.py}: rebuild
-    \texttt{report.md}, the figures and every table of this paper from the saved runs, in seconds.
+    \texttt{report.md}, the figures and every table of this paper from the saved runs, in seconds (for KDD~2023
+    without the parts that need the unshared per-user predictions).
   \item \texttt{scripts/download\_data.sh}, then \texttt{scripts/run\_all.sh} (KDD~2023) and
     \texttt{scripts/run\_all.sh cssrs}: retrain and re-evaluate every model and ablation, about 30 minutes per dataset.
 \end{itemize}

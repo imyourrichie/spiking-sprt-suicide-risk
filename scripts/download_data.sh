@@ -5,9 +5,11 @@
 #
 # Reddit C-SSRS (Gaur et al. 2019; Zenodo record 2667859, CC BY 4.0) is public: it is downloaded, checked against its
 # SHA-256 and prepared into data/.
-# KDD 2023 (Lee et al. 2023) is shared by its authors on request (https://sites.google.com/view/daeun-lee/dataset/kdd-2023):
-# once you have it, put 2301292000_bf_sliding.json in KDD2023_dataset/ and run this script again to prepare
-# data_kdd2023/ (also checked against its SHA-256).
+# KDD 2023 (Lee et al. 2023) is shared by its authors on request (https://sites.google.com/view/daeun-lee/dataset/kdd-2023)
+# and is not in this repository: its use here is governed by an IRB process that does not allow sharing it (README,
+# "Data"). Once you have your own approved copy, put 2301292000_bf_sliding.json in KDD2023_dataset/ and run this
+# script again to prepare data_kdd2023/ (also checked against its SHA-256). Without it, see README, "Running without
+# the KDD 2023 data".
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PYTHON:-python3}
@@ -32,7 +34,7 @@ if [ -f "$KDD" ]; then
   check "$KDD" d6a5e1d9688b3a4aa633b78d3783eee3f65371b503da1edf0949ae255ca4dd5b
   "$PY" scripts/prepare_kdd.py "$KDD" data_kdd2023/
 else
-  echo "KDD 2023 not found at $KDD. It is available from its authors on request:"
-  echo "  https://sites.google.com/view/daeun-lee/dataset/kdd-2023"
-  echo "Put the file there and run this script again (C-SSRS is ready in data/)."
+  echo "KDD 2023 not found at $KDD. It is not part of this repository (IRB-governed data, see README)."
+  echo "Request it from its authors: https://sites.google.com/view/daeun-lee/dataset/kdd-2023"
+  echo "Put the file there and run this script again. C-SSRS is ready in data/: scripts/run_all.sh cssrs"
 fi

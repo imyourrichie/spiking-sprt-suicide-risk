@@ -10,16 +10,18 @@
   \input{tables/data}
 \end{table*}
 
-We use two public Reddit datasets with suicide-risk labels (Table~\ref{tab:data}). Both are pseudonymous; we do not
+We use two Reddit datasets with suicide-risk labels (Table~\ref{tab:data}). Both are pseudonymous; we do not
 quote posts, redistribute the data, or attempt to identify users. The repository contains scripts that rebuild the
-prepared files from the original downloads, but no data.
+prepared files from the original downloads, but no data. Our use of KDD~2023 is governed by an IRB process that does
+not allow the data to be shared, so for it the repository holds only results aggregated over users, not even the
+per-user predictions of our models.
 
 \subsection{Primary dataset: KDD 2023 timelines}\label{sec:data-kdd}
 \paragraph{Source.} Lee et al.\ \citep{lee2023kdd} collected Reddit posts from bipolar-disorder communities and
 r/SuicideWatch and labelled the suicide risk of every post on four levels, Indicator, Ideation, Behavior and Attempt,
 the levels of the C-SSRS-based scale of Gaur et al.\ \citep{gaur2019cssrs} without its Supportive level
 \authornote{check the annotation procedure (who labelled, agreement) in the KDD 2023 paper and state it here}. The data
-are available from the authors on request \citep{lee2023kddcode}. Every post has a timestamp. From the released file we
+are available from the authors on request \citep{lee2023kddcode} and may not be redistributed. Every post has a timestamp. From the released file we
 use only the post id, the author, the creation time, the post's suicide-risk label and the preprocessed text. We
 deliberately do not use the subreddit, because it would reveal the label (posts in r/SuicideWatch are mostly labelled
 at risk), nor the dataset's bipolar-disorder labels or its precomputed embeddings, so that both datasets go through the

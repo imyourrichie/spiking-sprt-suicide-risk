@@ -1,6 +1,6 @@
 # Results report
 
-Generated 2026-12-10 20:14 by `scripts/build_report.py` from the saved runs; do not edit by hand (every notebook rebuilds it in its last cell). Data from `.`, runs from `.`. Deviations from the proposal and every use of the test set are in `CHANGES_FROM_PROPOSAL.md`.
+Generated 2026-12-10 22:51 by `scripts/build_report.py` from the saved runs; do not edit by hand (every notebook rebuilds it in its last cell). Data from `.`, runs from `.`. Deviations from the proposal and every use of the test set are in `CHANGES_FROM_PROPOSAL.md`.
 
 ## Overview
 
@@ -799,5 +799,5 @@ Reversed/shuffled: the same model reads every calibration and test timeline in a
 ## Provenance
 
 - Report built with Python 3.13.0, pandas 2.2.3, on macOS-26.3.1-arm64-arm-64bit-Mach-O.
-- Per-run configuration (incl. PyTorch version and device) is in each run's `config.json`; per-user and per-post test predictions in `test_users.csv` and `test_posts.csv`.
+- Per-run configuration (incl. PyTorch version and device) is in each run's `config.json`; per-user and per-post test predictions in `test_users.csv` and `test_posts.csv` (for KDD 2023 these are kept outside the repository: IRB-governed data, see README).
 - Regenerate: `python3 scripts/build_report.py` (add `--smoke` for smoke-test runs).

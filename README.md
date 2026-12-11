@@ -30,6 +30,8 @@ encoder). Full analysis: [`report.md`](report.md) and the paper draft in [`paper
 
 F_lat: eRisk's latency-weighted F1 (higher is better). FAR: share of not-at-risk test users ever flagged (target
 α = 0.10). Every number in this README, in `report.md` and in the paper is computed from the saved runs in `runs*/`.
+The KDD 2023 data are not shared (IRB; see [Data](#data)), and the project runs without them: see
+[Running without the KDD 2023 data](#running-without-the-kdd-2023-data).
 
 ## Repository layout
 
@@ -49,9 +51,10 @@ scripts/
   make_figures.py               the figures in figures/<dataset>/
   make_paper_tables.py          the LaTeX tables of the paper (paper/tables/) from the saved runs
 data/README.md                  C-SSRS: source, columns, known issues (the data itself is not in the repository)
-data_kdd2023/                   KDD 2023: README.md and stats.json (the data itself is not in the repository)
-runs/, runs_kdd2023/            saved results of every run: config.json, history.csv, metrics.json, per-user and
-                                per-post test predictions; summary.csv/results.csv per model (checkpoints omitted)
+data_kdd2023/                   KDD 2023: README.md and stats.json (the data itself is not shared: IRB, see Data)
+runs/, runs_kdd2023/            saved results of every run: config.json, history.csv, metrics.json, summary.csv and
+                                results.csv per model; per-user and per-post test predictions for C-SSRS only
+                                (checkpoints omitted)
 figures/                        generated figures (PNG and PDF) per dataset
 report.md                       generated results report: every table, statistic and figure
 paper/                          the report (LaTeX, compiles on Overleaf)
@@ -100,9 +103,10 @@ python3 scripts/make_paper_tables.py     # paper/tables/*.tex, and the figures c
 ```
 
 In a fresh clone (saved runs, no data) `build_report.py` writes `report_without_data.md` and leaves `report.md`
-alone: it has every table of `report.md` except the data description, the post-level analysis and two figures
-(recall by timeline length, the onset curve), which need the prepared data; every table it does have is identical to
-the one in `report.md`, and the figures it rewrites are byte-identical.
+alone. It lacks the data description and the post-level analysis, which need the prepared data, and for KDD 2023 the
+parts that need the per-user predictions that are not shared (the check against the α guarantee and four figures,
+whose committed versions stay in `figures/kdd2023/`). Every table it does have is identical to the one in
+`report.md`.
 
 **3. Reproduce the headline results (needs the data and MentalRoBERTa access).**
 
@@ -119,13 +123,24 @@ each training run takes a few seconds. Run a subset with `ONLY="snn B2_oblivious
 
 ## Data
 
-The repository contains **no data**: no post text, no user names. `runs*/` hold model outputs for pseudonymous user
-ids (`kdd-0000`, `user-0`, ...) only.
+The repository contains **no data**: no post text, no user names, and nothing from KDD 2023 at the level of a user.
+
+**Why the KDD 2023 data are not shared.** The KDD 2023 dataset is released by its authors only on request, and its use
+in this project is governed by an IRB (Institutional Review Board) process that does not allow the data to be shared.
+The repository therefore holds none of it: no posts, no user names, no labels, and none of the per-user or per-post
+test predictions of the KDD 2023 runs (`test_users.csv` and `test_posts.csv` pair pseudonymous users with their risk
+labels and post times, so they are kept locally and git-ignored). For KDD 2023 the repository shares only results
+aggregated over users: each run's `results.csv`, `metrics.json`, `history.csv` and `config.json`, `report.md`, the
+figures, the paper's tables and the dataset counts in `data_kdd2023/stats.json`. To work with the data, request it
+from its authors and obtain whatever approval your own institution requires; please do not ask me for a copy.
+
+Reddit C-SSRS is public (CC BY 4.0), so its runs in `runs/` include the per-user predictions for its user ids
+(`user-0`, ...).
 
 | | Reddit C-SSRS (Gaur et al., WWW 2019) | KDD 2023 (Lee et al., KDD 2023) |
 |---|---|---|
 | Content | 500 users, 9,127 posts from 15 mental-health subreddits; 5 user-level C-SSRS labels by psychiatrists | 818 users, 7,506 posts (7,592 rows before de-duplication) from bipolar subreddits and r/SuicideWatch; a C-SSRS label and a timestamp on every post |
-| Access | Public: Zenodo [10.5281/zenodo.2667859](https://doi.org/10.5281/zenodo.2667859), CC BY 4.0. `scripts/download_data.sh` downloads it | From the authors on request: [dataset page](https://sites.google.com/view/daeun-lee/dataset/kdd-2023). Put `2301292000_bf_sliding.json` in `KDD2023_dataset/` |
+| Access | Public: Zenodo [10.5281/zenodo.2667859](https://doi.org/10.5281/zenodo.2667859), CC BY 4.0. `scripts/download_data.sh` downloads it | From the authors on request: [dataset page](https://sites.google.com/view/daeun-lee/dataset/kdd-2023); not redistributed here (IRB). Put `2301292000_bf_sliding.json` in `KDD2023_dataset/` |
 | File and SHA-256 | `500_Reddit_users_posts_labels.csv`, `7be0336b…7d765b24` | `2301292000_bf_sliding.json`, `d6a5e1d9…5ca4dd5b` |
 | Prepared by | `scripts/prepare_data.py` → `data/` | `scripts/prepare_kdd.py` → `data_kdd2023/` |
 | Details | [`data/README.md`](data/README.md) | [`data_kdd2023/README.md`](data_kdd2023/README.md) |
@@ -134,6 +149,48 @@ Both preparation scripts are deterministic (standard library only) and fix the c
 2026): 5 label-stratified folds of test users; the other users of each fold are split 60/20/20 into fit (training),
 validation (early stopping, temperature, every choice) and calibration (the alarm threshold) users. Users, never
 posts, are split, and the embedding normalization uses fit users only, so there is no leakage between the roles.
+
+## Running without the KDD 2023 data
+
+Everything except retraining on KDD 2023 itself works without it.
+
+| Goal | Command | Needs |
+|---|---|---|
+| Check that every step runs | `scripts/smoke_test.sh` | nothing; about 1–2 minutes on a CPU |
+| Check the reported numbers | `python3 scripts/build_report.py`, then `python3 scripts/make_paper_tables.py` | nothing; seconds |
+| Reproduce a full experiment | `scripts/download_data.sh`, then `scripts/run_all.sh cssrs` | MentalRoBERTa access; about 30 minutes |
+| Train on other timelines | convert them to the KDD 2023 format, then `prepare_kdd.py` and `run_all.sh` | your data; MentalRoBERTa access |
+
+1. **Smoke test on made-up data.** `scripts/smoke_test.sh` writes 160 made-up users in the KDD 2023 file format
+   (random everyday words; posts labelled at risk also contain risk words), with the real file's quirks (two
+   timestamp formats, duplicate rows). It then runs them through the same preparation, notebooks and report code as
+   the real data, with a tiny random encoder. See [Quick start](#quick-start).
+2. **Check the numbers from the saved runs.** Every KDD 2023 run's aggregate results are in
+   `runs_kdd2023/<tag>/results.csv`, one row per fold and seed (F_lat, AUROC, FAR, threshold, temperature, leaks,
+   epochs, ...). `build_report.py` recomputes every table of `report.md` from them, apart from the parts listed in
+   Quick start, step 2.
+3. **Full replication on the public dataset.** Reddit C-SSRS runs every model and ablation except A8 (which needs
+   timestamps) with the same code. To keep the committed results for comparison, write the new run elsewhere:
+   ```bash
+   scripts/download_data.sh                                   # C-SSRS from Zenodo, SHA-256 checked, into data/
+   SNN_OUT=~/cssrs_rerun scripts/run_all.sh cssrs > ~/run_cssrs.log 2>&1
+   ```
+   Then compare `~/cssrs_rerun/report.md` with the C-SSRS part of `report.md`. On the same machine and PyTorch version
+   the runs are deterministic (see Reproducibility).
+4. **Your own timelines.** `scripts/prepare_kdd.py` reads a JSON list with one record per post and uses five fields:
+   `id` (post id), `author`, `created_utc` (epoch milliseconds as a string, or `"YYYY-MM-DD H:MM:SS"` in UTC),
+   `cur_su_y` (the post's risk: 0 Indicator, 1 Ideation, 2 Behavior, 3 Attempt) and `body_pre` (the text). Data in
+   that format go through exactly the path of the smoke test and of the real runs:
+   ```bash
+   python3 scripts/prepare_kdd.py my_timelines.json "$PWD/my_data/data_kdd2023/"
+   SNN_ROOT="$PWD/my_data" SNN_OUT="$PWD/my_out" scripts/run_all.sh > ~/run_mine.log 2>&1   # SNN_SMOKE=1: quick run
+   ```
+   For a full-size run on made-up data instead, create the input with
+   `python3 scripts/make_synthetic_data.py my_timelines.json --users 818` (the numbers will be meaningless).
+5. **The real data.** Request KDD 2023 from its authors
+   ([dataset page](https://sites.google.com/view/daeun-lee/dataset/kdd-2023)) and obtain your institution's approval.
+   Then put `2301292000_bf_sliding.json` in `KDD2023_dataset/` and run `scripts/download_data.sh` and
+   `scripts/run_all.sh`.
 
 ## Models and run tags
 
@@ -180,7 +237,8 @@ patience 10, α = 0.10, 5 folds × 3 seeds) are in the `Config` dataclass of eac
 * **Logged with every run** (`config.json`): the configuration, fold, seed, user counts per role, device, PyTorch
   version, GPU (if any) and, for runs made from this repository, the git commit and whether tracked files had
   uncommitted changes, plus Python version, OS and CPU. Per-epoch losses are in `history.csv`; all metrics in
-  `metrics.json`; per-user and per-post test predictions in `test_users.csv` and `test_posts.csv`.
+  `metrics.json`; per-user and per-post test predictions in `test_users.csv` and `test_posts.csv` (in the repository
+  for C-SSRS only; see Data).
 * **Hardware.** Every reported result was computed on a CPU (Apple M3, 8 cores, 16 GB, macOS 26), PyTorch 2.14.0.
 * **Determinism.** On one machine and PyTorch version the runs are deterministic (a re-run of the C-SSRS SNN
   reproduced F_lat 0.394 and AUROC 0.766 exactly). Across PyTorch versions results differ by up to about 0.01.

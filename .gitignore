@@ -9,6 +9,10 @@
 /data_kdd2023/*
 !/data_kdd2023/README.md
 !/data_kdd2023/stats.json
+# KDD 2023 per-user and per-post test predictions: they pair (pseudonymous) users with their risk labels and post
+# times, and the IRB-governed data agreement does not allow sharing them. Kept locally; only aggregates are committed.
+/runs_kdd2023/**/test_users.csv
+/runs_kdd2023/**/test_posts.csv
 
 # ---- Large or regenerable outputs ------------------------------------------------------------------------------
 # encoded posts (one .npy per encoder and dataset), rebuilt on the first run

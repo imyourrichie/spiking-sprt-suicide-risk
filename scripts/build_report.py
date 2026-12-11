@@ -3,7 +3,9 @@
 
 It reads only what the notebooks save (runs*/<run_tag>/results.csv and each run's config.json, test_users.csv,
 test_posts.csv), plus the prepared data (data*/users.csv, posts.csv, stats.json). Every notebook calls it in its last
-cell, so the report always reflects all finished runs. It can also be run by hand:
+cell, so the report always reflects all finished runs. The KDD 2023 per-user predictions (test_users.csv,
+test_posts.csv) are not in the repository (IRB-governed data, see README); without them the parts that need them are
+left out and the rest is unchanged. It can also be run by hand:
 
     python3 scripts/build_report.py                       # from the project folder -> report.md
     python3 scripts/build_report.py --smoke               # smoke-test runs (run tags smoke_*) -> report_smoke.md
@@ -740,6 +742,17 @@ def build(root: Path, out_root: Path, out: Path, smoke: bool, figures: bool) -> 
         if not models:
             L += ["_No finished runs for this dataset yet._", ""]
             continue
+        no_preds = [m["short"] for m in models.values() if not any(m["dir"].glob("fold*_seed*/test_users.csv"))]
+        if no_preds:
+            why = (" KDD 2023 is used under an IRB-governed data agreement that does not allow sharing them (README, "
+                   "Data), so they are kept outside the repository." if ds["key"] == "kdd2023" else "")
+            L += [f"_The per-user and per-post test predictions (`test_users.csv`, `test_posts.csv`) of "
+                  f"{len(no_preds)} of {len(models)} models are not available here.{why} The parts that need them "
+                  "(the check against the α guarantee, the post-level analysis, and the figures of recall by "
+                  "timeline length, score growth, reliability and the onset curve) are empty or left out; every other "
+                  "number comes from each run's `results.csv` and is unchanged._", ""]
+            warn.append(f"{ds['key']}: no per-user test predictions for {', '.join(no_preds)}; the parts that need "
+                        "them are left out.")
         missing = [s for t, s, _, role, _ in MODELS if t not in models and role in ("method", "ablation", "baseline")
                    and not (t == "A8_timeleak" and ds["key"] == "cssrs")]   # A8 needs timestamps
         if missing:
@@ -797,7 +810,8 @@ def build(root: Path, out_root: Path, out: Path, smoke: bool, figures: bool) -> 
     L += ["## Provenance", "",
           f"- Report built with Python {platform.python_version()}, pandas {pd.__version__}, on {platform.platform()}.",
           "- Per-run configuration (incl. PyTorch version and device) is in each run's `config.json`; per-user and "
-          "per-post test predictions in `test_users.csv` and `test_posts.csv`.",
+          "per-post test predictions in `test_users.csv` and `test_posts.csv` (for KDD 2023 these are kept outside "
+          "the repository: IRB-governed data, see README).",
           "- Regenerate: `python3 scripts/build_report.py` (add `--smoke` for smoke-test runs)."]
     text = "\n".join(L) + "\n"
     out.write_text(text, encoding="utf-8")
@@ -826,5 +840,6 @@ if __name__ == "__main__":
             # need them. Keep the complete report.md and write the rest next to it (every table in it is the same).
             out = out_root / "report_without_data.md"
             print(f"no prepared data in {', '.join(missing)} (see README, Data): writing {out.name}, which lacks the "
-                  "data tables, the post-level analysis and two figures; report.md is left as it is")
+                  "data tables, the post-level analysis, some figures and, for KDD 2023, the parts that need the "
+                  "per-user predictions; report.md is left as it is")
     build(root, out_root, out, a.smoke, not a.no_figures)

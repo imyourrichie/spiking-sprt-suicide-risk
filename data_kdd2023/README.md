@@ -1,5 +1,10 @@
 # KDD 2023 bipolar / suicide-risk Reddit timelines, one row per post
 
+**Not shared.** The dataset is released by its authors only on request, and its use in this project is governed by an
+IRB process that does not allow the data to be shared. Only this README and `stats.json` (counts) are in the
+repository; `posts.csv`, `users.csv` and the per-user test predictions of the KDD 2023 runs stay local. The main
+README ("Running without the KDD 2023 data") shows how to run everything without it.
+
 Source: `KDD2023_dataset/2301292000_bf_sliding.json` (Reddit posts from bipolar-disorder subreddits and
 r/SuicideWatch with post-level suicide-risk labels; KDD 2023). Regenerate with:
 

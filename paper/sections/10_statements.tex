@@ -44,9 +44,13 @@ the code in the project repository.
 
 \section*{Data, code and ethics}
 Code, configurations and the saved results of every run (without checkpoints) are in the project repository
-\authornote{add the repository URL}; one command reproduces every table and figure from the saved runs, and a smoke
+\authornote{add the repository URL}; one command recomputes the reported tables from the saved runs, and a smoke
 test runs the pipeline end to end on synthetic data. The datasets are not redistributed: Reddit C-SSRS is downloaded
-from Zenodo by a script, and KDD~2023 must be requested from its authors. Both are pseudonymous; we report no
+from Zenodo by a script, and KDD~2023 must be requested from its authors. Our use of KDD~2023 is governed by an IRB
+process that does not allow the data to be shared, so for KDD~2023 the repository holds only results aggregated over
+users; the per-user predictions behind the guarantee check, the post-level analysis and four figures stay
+with the author, and the README
+explains how to run every part of the project without the data. Both are pseudonymous; we report no
 individual posts, and our user identifiers are new pseudonyms. The models are research prototypes; none is suitable
 for automated decisions about individuals, and any screening use would need human review, consent and clinical
 oversight.
