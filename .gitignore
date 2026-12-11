@@ -1,0 +1,55 @@
+# ---- Datasets: never committed (see README, "Data") ----------------------------------------------------------
+# Raw files
+/500_Reddit_users_posts_labels.csv
+/suicidal_*.csv
+/KDD2023_dataset/
+# Prepared copies (contain post text): only their documentation is committed
+/data/*
+!/data/README.md
+/data_kdd2023/*
+!/data_kdd2023/README.md
+!/data_kdd2023/stats.json
+
+# ---- Large or regenerable outputs ------------------------------------------------------------------------------
+# encoded posts (one .npy per encoder and dataset), rebuilt on the first run
+/cache/
+# model checkpoints (~2 MB per run); the results they produced are in runs*/
+*.pt
+# executed copies of the notebooks (scripts/run_all.sh)
+/executed/
+# scripts/smoke_test.sh
+/smoke_out/
+/figures_smoke/
+/report_smoke.md
+/runs*/smoke_*/
+/runs*/tuning_smoke*
+
+# ---- Local material that is not part of the code ----------------------------------------------------------------
+# retired notebook copies and the first C-SSRS executed notebooks
+/archive/
+# slides and presentation notes (submitted separately)
+/presentation/
+/CIS6930_Project_Guidelines.pdf
+*.log
+
+# ---- LaTeX build files (paper/) -------------------------------------------------------------------------------
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/main.pdf
+
+# ---- Editors and OS --------------------------------------------------------------------------------------------
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/
+.venv/
+venv/

@@ -1,0 +1,77 @@
+{
+ "source": "2301292000_bf_sliding.json",
+ "rows_in_source": 7592,
+ "duplicate_rows_dropped": 86,
+ "duplicate_pairs_label_conflict": 5,
+ "duplicate_pairs_time_conflict": 0,
+ "n_users": 818,
+ "n_posts": 7506,
+ "n_at_risk": 543,
+ "share_at_risk": 0.6638141809290954,
+ "user_labels": {
+  "Behavior": 133,
+  "Indicator": 275,
+  "Ideation": 331,
+  "Attempt": 79
+ },
+ "post_labels": {
+  "Indicator": 6223,
+  "Behavior": 263,
+  "Ideation": 915,
+  "Attempt": 105
+ },
+ "posts_per_user": {
+  "median": 7.0,
+  "mean": 9.1760391198044,
+  "min": 1,
+  "max": 30,
+  "n_le3": 130,
+  "n_eq1": 5
+ },
+ "onset_post": {
+  "median": 3,
+  "n_at_post1": 180
+ },
+ "span_days_median": 283.2267,
+ "gap_days_median": 13.012309027777775,
+ "first_post": "2010-03-06T05:00:12Z",
+ "last_post": "2020-12-31T02:17:14Z",
+ "words_per_post_median": 118.0,
+ "folds": {
+  "0": {
+   "test": 164,
+   "fit": 393,
+   "val": 131,
+   "cal": 130,
+   "cal_not_at_risk": 44
+  },
+  "1": {
+   "cal": 130,
+   "fit": 393,
+   "test": 164,
+   "val": 131,
+   "cal_not_at_risk": 44
+  },
+  "2": {
+   "fit": 393,
+   "test": 164,
+   "cal": 130,
+   "val": 131,
+   "cal_not_at_risk": 44
+  },
+  "3": {
+   "cal": 131,
+   "test": 163,
+   "fit": 393,
+   "val": 131,
+   "cal_not_at_risk": 44
+  },
+  "4": {
+   "cal": 131,
+   "fit": 393,
+   "val": 131,
+   "test": 163,
+   "cal_not_at_risk": 44
+  }
+ }
+}
