@@ -354,12 +354,85 @@ def t_onset_curve(R):
     return tabular("l" + "c" * (len(h) - 1), head, [(None, pick(h, rows, h, MAIN_ROWS))])
 
 
+# ---- compact tables for the 6-page main text ------------------------------------------------------------------
+COMPACT_ROWS = ["SNN", "A1", "B1", "B2", "B2-obl", "B3"]
+
+
+def t_main_compact(R):
+    """Both datasets, the columns the research question needs: earliness, false alarms, ranking, calibration."""
+    cols = ["Model", "F_lat", "F1", "FAR", "Posts to alarm", "AUROC@1", "AUROC (all)"]
+    head = ["Model", r"$F_\mathrm{lat}\uparrow$", r"$F_1\uparrow$", r"FAR", r"Posts to alarm$\downarrow$",
+            r"AUROC@1$\uparrow$", r"AUROC (all)$\uparrow$", r"ECE raw$\downarrow$", r"ECE ($\tau$)$\downarrow$"]
+    blocks = []
+    for ds, title in DATASETS.items():
+        _, h, rows = get(R, ds, "Main results")
+        _, hc, crows = get(R, ds, "Calibration")
+        cal = {plain(r[0]): r for r in crows}
+        out = pick(h, rows, cols, COMPACT_ROWS)
+        for r, m in zip(out, [m for m in COMPACT_ROWS if m in {plain(x[0]) for x in rows}]):
+            r += [tex(cal[m][hc.index("ECE raw")]), tex(cal[m][hc.index("ECE (τ)")])]
+        blocks.append((title, out))
+    return tabular("l" + "c" * (len(head) - 1), head, blocks)
+
+
+def t_rule_compact(R):
+    """The pre-registered rule against its targets only; bold: advantage larger than one SD."""
+    head = ["SNN vs.", r"$F_\mathrm{lat}$ adv.\ vs SD", r"ECE adv.\ vs SD", "Rule"]
+    blocks = []
+    for ds, title in DATASETS.items():
+        _, h, rows = get(R, ds, "Proposal's hypothesis rule")
+        out = []
+        for r in rows:
+            if "(rule target)" not in r[0]:
+                continue
+            name = r[0].replace(" (rule target)", "").strip()
+            f, fy, e, ey, rule = r[1:6]
+            f, e = tex(f), tex(e)
+            out.append([tex(name), rf"\textbf{{{f}}}" if fy == "yes" else f,
+                        rf"\textbf{{{e}}}" if ey == "yes" else e, tex(rule)])
+        blocks.append((title, out))
+    return tabular("lccc", head, blocks)
+
+
+def t_ablation_compact(R):
+    """Ablation minus SNN on both datasets side by side: mean paired difference (folds of 5 where the ablation is
+    better); the p-values are in the full table of the appendix."""
+    metrics = [("Δ F_lat", r"$\Delta F_\mathrm{lat}$"), ("Δ AUROC (all)", r"$\Delta$AUROC"),
+               ("Δ ECE raw", r"$\Delta$ECE raw"), ("Δ Posts to alarm", r"$\Delta$Posts")]
+    per = {}
+    for ds in DATASETS:
+        _, h, rows = get(R, ds, "Ablations of the SNN", index=1)
+        per[ds] = (h, {plain(r[0]): r for r in rows})
+    n = 1 + len(metrics) * len(DATASETS)
+    L = [r"\footnotesize", r"\setlength{\tabcolsep}{3.5pt}", rf"\begin{{tabular}}{{l{'c' * (n - 1)}}}", r"\toprule",
+         " & " + " & ".join(rf"\multicolumn{{{len(metrics)}}}{{c}}{{{t}}}" for t in DATASETS.values()) + r" \\",
+         "".join(rf"\cmidrule(lr){{{2 + i * len(metrics)}-{1 + (i + 1) * len(metrics)}}}"
+                 for i in range(len(DATASETS))),
+         "Ablation & " + " & ".join(m[1] for _ in DATASETS for m in metrics) + r" \\", r"\midrule"]
+    for m in ABL_ROWS[1:]:
+        cells = []
+        for ds in DATASETS:
+            h, by = per[ds]
+            for col, _ in metrics:
+                if m in by and col in h:
+                    c = re.sub(r"; p [^)]*\)", ")", by[m][h.index(col)])
+                    cells.append(tex(c))
+                else:
+                    cells.append("--")
+        if all(c == "--" for c in cells):
+            continue
+        L.append(model(m) + " & " + " & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(L) + "\n"
+
+
 TABLES = {"data": t_data, "main": t_main, "rule": t_rule, "onset": t_onset, "levels": t_levels,
           "calibration": t_calibration, "far": t_far, "far_groups": t_far_groups, "cost": t_cost,
           "ablation": t_ablation, "ablation_delta": t_ablation_delta, "training": t_training, "robust": t_robust,
           "postlevel": t_postlevel, "onset_curve": t_onset_curve,
-          "paired_kdd2023": lambda R: t_paired(R, "kdd2023"), "paired_cssrs": lambda R: t_paired(R, "cssrs")}
-FIGURES = ["onset_curve", "recall_by_history", "score_growth", "reliability", "training_curves", "hypothesis_test",
+          "paired_kdd2023": lambda R: t_paired(R, "kdd2023"), "paired_cssrs": lambda R: t_paired(R, "cssrs"),
+          "main_compact": t_main_compact, "rule_compact": t_rule_compact, "ablation_compact": t_ablation_compact}
+FIGURES = ["onset_curve", "recall_by_history", "score_growth", "score_growth_col", "reliability", "training_curves", "hypothesis_test",
            "ablations"]
 
 

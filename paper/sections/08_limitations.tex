@@ -1,79 +1,22 @@
-\section{Discussion, limitations and failure analysis}\label{sec:limitations}
+\section{Limitations and failure analysis}\label{sec:limitations}
+\paragraph{Why the hypothesis fails.} (1) \emph{Calibration.} LSEL's minimiser is the LLR only at the population
+optimum; on a few hundred training users the network lowers its loss by inflating $|V|$. (2) \emph{Earliness.} An
+accumulator's score starts small and grows, so it cannot beat a first-post decision under a metric that does not
+penalise one. (3) \emph{A shared ceiling.} All models rank users within about 0.04 AUROC of one another: the frozen,
+mean-pooled post vectors limit what any of them can detect. (4) \emph{No temporal structure for spikes to use.} Ranking
+does not depend on post order (A7) and real time gaps do not help (A8), so spiking dynamics can at best match the
+twin, which they do.
 
-\paragraph{Why the hypothesis fails.} The hypothesis needed the SNN to be both earlier and better calibrated than
-SPRT-TANDEM and its non-spiking twin. Our results point to four reasons why it is neither.
-(1) \emph{Calibration.} LSEL's minimiser is the LLR, but on a few hundred training users the network reaches a
-lower training loss by inflating $|V|$, and early stopping halts it after one or two epochs with scores about 2.4 times
-too large; SPRT-TANDEM, trained with a smaller learning rate, is less over-confident. The theory of
-Section~\ref{sec:lsel} describes the population optimum, not what a high-capacity model reaches on 393 users.
-(2) \emph{Earliness.} An accumulator's score starts small and grows, so it cannot win against a model that decides at
-the first post under a metric that does not penalise first-post decisions; and relative to the onset, accumulating
-evidence delays the response to the first at-risk post. (3) \emph{A shared ceiling.} All models rank users within
-about 0.04 AUROC of one another on each dataset, and on C-SSRS a logistic regression on each user's mean post vector
-already reaches the SNN's validation AUROC. The frozen, mean-pooled post vectors, not the sequential model, limit what
-any of them can detect. (4) \emph{No temporal structure for spikes to exploit.} The comparisons that isolate the
-sequential mechanism show that the evidence pooled by the end of a timeline does not depend on post order (A7), and
-real time gaps do not help (A8). Spiking dynamics have no extra structure to use here, so the SNN can at best match
-its twin, which it does at a fraction of the arithmetic.
+\paragraph{What did not work, and what would resolve it.} \emph{Over-confident scores:} of about 20 settings tried on
+C-SSRS validation users, a lower learning rate with input dropout fixed the scale ($\tau$ 2.6 to 1.3) but lowered test
+$\Flat$ (0.328 vs.\ 0.394); a penalty on $|V|$, a jointly trained temperature or many more users would be needed.
+\emph{Leaks that do not learn:} $\beta_\ell$ and $\gamma$ end at 0.9 in every run, so they act as fixed
+hyperparameters. \emph{False alarms on long timelines:} a group-conditional conformal threshold per length group
+\addcite{Mondrian conformal prediction} needs at least 9 not-at-risk calibration users per group. \emph{A guarantee in
+expectation only:} with $n_0=44$, 37\% of deployments exceed $\alpha$ \addcite{training-conditional conformal
+guarantees}.
 
-\paragraph{What did work.} The conformal threshold delivered its guarantee for every model, and the beta-binomial
-check made it possible to tell a mean FAR of 0.108 that is consistent with the guarantee from one that is not. The
-leaky output neuron solved the failure that made default SPRT-TANDEM alarm late, and the A4 ablation confirmed the
-mechanism. Spikes reduced the recurrent part's arithmetic by a factor of 7--8 at no measurable cost in accuracy.
-
-\paragraph{Failure analysis.}
-\begin{itemize}
-  \item \textbf{Over-confident scores and fast memorisation.} Every run stops at epoch 1 or 2, with a validation loss
-    barely below that of predicting $V=0$ (Figure~\ref{fig:training}). \emph{Why:} LSEL has no incentive to keep $|V|$
-    small on separable training users. \emph{What we tried:} on C-SSRS validation users, a lower learning rate with
-    input dropout fixed the scale ($\tau\approx1.3$) but lowered test $\Flat$ from 0.394 to 0.328; weight decay, other
-    $\eta$, $T$ and widths did not help. \emph{What would resolve it:} a penalty on the scale of $V$ or on its growth
-    per post, training the temperature jointly, or simply many more training users.
-  \item \textbf{The learnable leaks do not learn.} $\beta_\ell$ and $\gamma$ end at their initial value 0.9 in every
-    run, because training stops after a few dozen updates and their gradients are small. We therefore cannot claim
-    that the network learned its time constants; $\gamma$ is in effect a hyperparameter, and A4 shows that its value
-    matters.
-  \item \textbf{Slow start.} An accumulator cannot flag a user after one post (C-SSRS: at most 4\% of single-post
-    at-risk users, against 40\% for B1), and 16--29\% of users have three posts or fewer. A threshold that depends on
-    the number of posts read, calibrated by the same conformal rule for each post index, or a combined rule that lets
-    a confident first post trigger an alarm, would address this; either would have to be designed on validation users.
-  \item \textbf{No anticipation.} Alarms come a median of 2.3 posts after the onset, and alarms before the onset are no
-    more frequent than false alarms. Detecting risk before it is written about would need signals the models do not
-    see here (for example changes in posting behaviour or language that precede explicit risk talk), and labels that
-    mark them.
-  \item \textbf{False alarms concentrate on long timelines.} The guarantee is marginal over users, and users with long
-    histories are falsely flagged 3.5 times as often as users with short ones (Table~\ref{tab:far-groups}). A
-    group-conditional (Mondrian) version of the conformal rule, calibrated separately for each length group, would
-    bound the rate within each group, at the cost of needing at least $1/\alpha-1=9$ not-at-risk calibration users per
-    group \addcite{Mondrian / group-conditional conformal prediction}.
-  \item \textbf{A guarantee in expectation only.} With $n_0=44$ calibration users, the FAR of a single deployment varies
-    with SD 0.057 around 0.089, and 37\% of deployments exceed $\alpha$. A training-conditional (PAC-style) guarantee,
-    $P(\mathrm{FAR}>\alpha)\le\delta$, would need a stricter threshold and more calibration users
-    \addcite{training-conditional conformal guarantees}.
-\end{itemize}
-
-\paragraph{Threats to validity.}
-\begin{itemize}
-  \item \textbf{Labels on KDD~2023.} ``Ever at risk'' is derived from the same posts the model reads, so user-level
-    detection is partly post-level detection; never-at-risk users have only Indicator posts and come mostly from
-    bipolar-disorder communities, so community style may help every model. The onset metrics and the post-level AUROC
-    make this visible but do not remove it.
-  \item \textbf{C-SSRS.} No timestamps, an unverified post order (tested by A7), 28 truncated timelines (results
-    without them are unchanged: $\Flat$ 0.392 vs.\ 0.394), and two choices made after seeing test results, both reported
-    (Section~\ref{sec:protocol}).
-  \item \textbf{Fairness of the baselines.} B2 uses the authors' default settings and was not tuned; we report both of
-    its versions, and the SNN's advantage over the default version comes from boundedness, which the oblivious version
-    shares. B1 selects one hyperparameter on validation users; the SNN uses the proposal's fixed settings.
-  \item \textbf{Statistical power.} Five folds and 500--818 users: across-run SDs of $\Flat$ range from 0.05 to 0.23, the
-    fold-level Wilcoxon test cannot go below $p=0.0625$, and the 15-run test overstates certainty because runs share
-    test users. Differences below about 0.05 in $\Flat$ should be read as noise.
-  \item \textbf{Efficiency.} SynOps are counted, not energy measured; the input layer is dense, the encoder is a
-    non-spiking transformer, and no neuromorphic hardware was used.
-\end{itemize}
-
-\paragraph{What we would run next.} (i) A length- or post-index-conditional conformal threshold, to equalise false
-alarms across users and allow first-post alarms. (ii) A scale-regularised LSEL, to make the raw scores calibrated
-log-likelihood ratios. (iii) Better post representations (fine-tuned or sequence-aware encoders), since the encoder sets
-the ceiling. (iv) A fully spiking pipeline, with a spiking text encoder and on-device energy measurements, which is
-where the operation savings would matter. (v) Larger timestamped collections, such as the eRisk data, to test whether
-time-aware spiking dynamics help when there is more temporal structure to exploit.
+\paragraph{Threats to validity.} On KDD~2023 the user label is derived from the posts the model reads, and users never
+at risk come mostly from bipolar-disorder communities, so community style may help every model. C-SSRS has no
+timestamps and an unverified post order (tested by A7). B2 uses the authors' untuned defaults. Operation counts are not
+energy measurements, and the encoder is not spiking.

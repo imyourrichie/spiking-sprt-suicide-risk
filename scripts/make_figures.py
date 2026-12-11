@@ -10,6 +10,7 @@ scripts/build_report.py calls the same functions for every dataset with results.
 Figures:
     recall_by_history.pdf  share of at-risk test users flagged, by how many posts they wrote (each model)
     score_growth.pdf       median size of the score |V_k| after k posts: SNN vs. B2 default vs. B2 oblivious
+                           (score_growth_col.pdf: the same at the width of one column of the paper)
     onset_curve.pdf        (KDD 2023) mean calibrated risk p_ts around the onset post, at-risk vs. other users
     reliability.pdf        reliability diagrams of the risk probability at the decision point, raw and temperature-scaled
     training_curves.pdf    training and validation loss per epoch (SNN and its non-spiking twin), median over runs
@@ -144,23 +145,33 @@ def score_growth(runs: Path, out: Path, k_max: int = 80, prefix: str = ""):
     series = {k: (prefix + v[0], v[1], v[2]) for k, v in series.items() if files(runs, prefix + v[0], "posts")}
     if not series:
         return None
-    fig, ax = plt.subplots(figsize=(7.6, 3.2))
-    style(ax)
+    medians = {}
     for label, (folder, colour, ls) in series.items():
         p = load(runs, folder, "posts")
-        med = p[p["k"] <= k_max].groupby("k")["V"].apply(lambda v: v.abs().median())
-        ax.plot(med.index, med.to_numpy(), color=colour, linestyle=ls, linewidth=2, label=label)
-        ax.text(med.index[-1] + 0.02 * k_max, med.iloc[-1], f"{med.iloc[-1]:.1f}", color=INK_2, fontsize=8,
-                va="center")
-    ax.set_xlim(1, k_max * 1.08)
-    ax.set_ylim(0, None)
-    ax.set_xlabel("Posts read (k)", color=INK_2, fontsize=9)
-    ax.set_ylabel(r"Median score size $|V_k|$", color=INK_2, fontsize=9)
-    ax.legend(frameon=False, fontsize=8, loc="upper left", labelcolor=INK)
-    fig.tight_layout()
-    fig.savefig(out / "score_growth.pdf", metadata={"CreationDate": None})
-    fig.savefig(out / "score_growth.png", dpi=160)
-    plt.close(fig)
+        medians[label] = p[p["k"] <= k_max].groupby("k")["V"].apply(lambda v: v.abs().median())
+    # Two sizes from the same medians: a wide one (slides, report.md) and one that fits a column of the paper with
+    # readable text (score_growth_col.pdf, without the end-of-line values, which would collide at that size).
+    for name, size, fs, lw, end_labels in (("score_growth", (7.6, 3.2), 9, 2, True),
+                                           ("score_growth_col", (3.3, 2.2), 7.5, 1.5, False)):
+        fig, ax = plt.subplots(figsize=size)
+        style(ax)
+        if not end_labels:
+            ax.tick_params(labelsize=fs - 1)
+        for label, (folder, colour, ls) in series.items():
+            med = medians[label]
+            ax.plot(med.index, med.to_numpy(), color=colour, linestyle=ls, linewidth=lw, label=label)
+            if end_labels:
+                ax.text(med.index[-1] + 0.02 * k_max, med.iloc[-1], f"{med.iloc[-1]:.1f}", color=INK_2, fontsize=8,
+                        va="center")
+        ax.set_xlim(1, k_max * (1.08 if end_labels else 1.0))
+        ax.set_ylim(0, None)
+        ax.set_xlabel("Posts read (k)", color=INK_2, fontsize=fs)
+        ax.set_ylabel(r"Median score size $|V_k|$", color=INK_2, fontsize=fs)
+        ax.legend(frameon=False, fontsize=fs - 1, loc="upper left", labelcolor=INK)
+        fig.tight_layout(pad=0.3 if not end_labels else 1.08)
+        fig.savefig(out / f"{name}.pdf", metadata={"CreationDate": None})
+        fig.savefig(out / f"{name}.png", dpi=160)
+        plt.close(fig)
     return out / "score_growth.png"
 
 

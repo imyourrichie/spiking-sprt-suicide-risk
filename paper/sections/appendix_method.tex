@@ -1,0 +1,187 @@
+\section{Method details and derivations}\label{app:method}
+This appendix gives the details and derivations behind Section~\ref{sec:method}. Figure~\ref{fig:pipeline} summarises
+the model.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[node distance=5mm,
+      box/.style={draw=snnblue, rounded corners=2pt, align=center, font=\footnotesize, minimum height=12mm,
+                  text width=27mm, fill=snnblue!6},
+      arr/.style={-{Stealth[length=2mm]}, thick, inkgray}]
+    \node[box] (p) {Posts $m_1,\dots,m_K$\\in time order};
+    \node[box, right=of p] (e) {Frozen\\\mbox{MentalRoBERTa,}\\mean-pooled, z-scored\\$x_k\in\R^{768}$};
+    \node[box, right=of e, fill=snnblue!18] (s) {2 recurrent LIF layers\\$h=128$ each\\$T=4$ steps per post};
+    \node[box, right=of s, fill=snnblue!18] (o) {Leaky output neuron\\$e_k=w^\top r_k+c$\\$V_k=\gamma V_{k-1}+e_k$};
+    \node[box, right=of o] (a) {Alarm at the first $k$\\with $V_k>\thetahat$};
+    \node[box, below=4mm of a, fill=white] (c) {$\thetahat$: conformal risk\\control on calibration\\users not at risk};
+    \node[box, below=4mm of o, fill=white] (l) {Trained with LSEL\\after every post:\\$V_k\approx$ LLR of $x_{1:k}$};
+    \draw[arr] (p) -- (e); \draw[arr] (e) -- (s); \draw[arr] (s) -- (o); \draw[arr] (o) -- (a);
+    \draw[arr] (c) -- (a); \draw[arr, dashed] (l) -- (o);
+  \end{tikzpicture}
+  \caption{The Spiking SPRT. Shaded blocks are the trained spiking network; the encoder is frozen and shared by every
+  model we compare. After each post the output neuron's potential $V_k$ is the running estimate of the
+  log-likelihood ratio (LLR) of the posts read so far; the user is flagged the first time it exceeds a threshold
+  $\thetahat$ chosen on held-out calibration users so that the expected false-alarm rate is at most $\alpha$.}
+  \label{fig:pipeline}
+\end{figure}
+
+\paragraph{The SPRT and its false-alarm bound.} By Bayes' rule, the posterior log-odds after $k$ posts with
+representations $x_{1:k}$ is the LLR $\lambda_k$ plus the prior log-odds, with $\pi=P(y=1)$:
+\begin{equation}\label{eq:bayes}
+  \log\frac{P(y{=}1\mid x_{1:k})}{P(y{=}0\mid x_{1:k})}
+  =\underbrace{\log\frac{p(x_{1:k}\mid 1)}{p(x_{1:k}\mid 0)}}_{\lambda_k}+\log\frac{\pi}{1-\pi}.
+\end{equation}
+If posts were independent given the class, $\lambda_k$ would be a sum of per-post terms,
+\begin{equation}\label{eq:sprtsum}
+  \lambda_k=\sum_{j=1}^{k}\log\frac{p(x_j\mid y=1)}{p(x_j\mid y=0)}=\lambda_{k-1}+\log\frac{p(x_k\mid 1)}{p(x_k\mid 0)},
+\end{equation}
+and Wald's SPRT \citep{wald1945sequential}, which stops when $\lambda_k$ leaves an interval, needs the fewest
+observations on average among tests with the same error rates. For an \emph{exact} LLR the one-sided test has a clean
+false-alarm bound: under $y=0$ the likelihood ratio $\Lambda_k=e^{\lambda_k}$ is a non-negative martingale with
+$\E_0[\Lambda_k]=1$, so Ville's inequality gives
+\begin{equation}\label{eq:ville}
+  P_0\Bigl(\sup_{k}\lambda_k\ge a\Bigr)\le e^{-a}
+\end{equation}
+for timelines of any length, and $a=\log(1/\alpha)=2.30$ would guarantee $\mathrm{FAR}\le0.10$. A learned LLR is only
+an estimate (our fitted temperatures of 2.4 to 2.7 show that its scale is off by a factor of more than two), so the
+bound does not transfer, which is why we use conformal risk control.
+
+\paragraph{Post representations.} Posts longer than 512 tokens are split into consecutive 512-token chunks (at most 8,
+so only the two longest KDD~2023 posts, of more than 3{,}500 words, are cut), and the post vector is the mean of all
+last-layer token vectors over all chunks. Each dimension is z-scored with the mean and SD of the posts of the fold's
+fit users only. The z-scoring matters for a spiking network: a few RoBERTa dimensions are very large, and the firing
+threshold $\vartheta=1$ assumes inputs on a unit scale.
+
+\paragraph{From the membrane equation to the LIF update.} A LIF neuron's potential obeys $\tau_m\,\dot
+u(t)=-u(t)+R\,I(t)$ between spikes. Integrating exactly over one time step $\Delta t$ with the input held constant gives
+\begin{equation}\label{eq:lifexact}
+  u_t=e^{-\Delta t/\tau_m}\,u_{t-1}+\bigl(1-e^{-\Delta t/\tau_m}\bigr)R\,I_t .
+\end{equation}
+Writing $\beta=e^{-\Delta t/\tau_m}\in(0,1)$ and absorbing $(1-\beta)R$ into learnable input weights gives the
+discrete update $u_t=\beta u_{t-1}+I_t$ of Equation~\eqref{eq:lif}. With $\beta=\sigma(a)$ initialised at 0.9,
+$\tau_m=-\Delta t/\ln0.9\approx9.5$ steps. In~\eqref{eq:lif}, $u_{t-1}-\vartheta s_{t-1}$ is a \emph{soft reset} that
+subtracts the threshold from neurons that just fired, keeping the charge above it; $W_1s^{(0)}_t+b_1=W_1x_k+b_1$ is
+computed once per post; and $R_\ell s^{(\ell)}_{t-1}$ is recurrent input from the layer's own spikes at the previous
+step. Post $k+1$ starts from the potentials and spikes left by post $k$; the state is zero only before the first post.
+
+\paragraph{Surrogate gradient.} The surrogate $g(z)=1/(1+\pi^2z^2)$ of Section~\ref{sec:lif} is the derivative of the smooth
+step $\frac1\pi\arctan(\pi z)+\frac12$, which rises from 0 to 1 around the threshold like $\Theta$. It behaves like a
+smoothed Dirac delta: $g(0)=1$, $\int_{\R}g(z)\,dz=1$, and $g(z)\approx1/(\pi^2z^2)$ far from the threshold
+($g(1)=0.09$). A neuron whose potential stays far from $\vartheta$ therefore learns slowly and can fall silent; we
+monitor firing rates to detect this (Table~\ref{tab:cost}).
+
+\paragraph{Gradient flow through time.} With the surrogate, the Jacobian of one membrane update with respect to the
+previous potential is
+\begin{equation}\label{eq:jacobian}
+  \frac{\partial u_t}{\partial u_{t-1}}=\operatorname{diag}(\beta)\bigl(I-\vartheta\,G_{t-1}\bigr)+R\,G_{t-1},\qquad
+  G_{t-1}=\operatorname{diag}\bigl(g(u_{t-1}-\vartheta)\bigr),
+\end{equation}
+since the reset term is not detached from the graph. For neurons far from the threshold $G\approx0$, and through the
+membrane alone a gradient decays as $\beta^{\Delta t}$: $0.9^{40}=0.015$ across ten posts of $T=4$ steps. Long-range
+memory across posts must therefore come mostly from the recurrence and from the output neuron, whose leak acts once
+per post. We use backpropagation through time over each training timeline.
+
+\paragraph{Properties of the output neuron.} From Equation~\eqref{eq:output}: (i) with $\gamma=1$ and $e_j$ the
+per-post LLR, $V_k$ is the SPRT statistic~\eqref{eq:sprtsum}, the zeroth-order TANDEM approximation of
+\citep{ebihara2021sprt} under balanced classes; because the layers below are recurrent, $e_k$ can also depend on earlier posts. (ii) Evidence
+from $k-j$ posts ago is weighted by $\gamma^{k-j}$; its weight halves after $n_{1/2}=\ln2/(-\ln\gamma)$ posts, 6.6 for
+$\gamma=0.9$. (iii) $|V_k|<\max_j|e_j|/(1-\gamma)=10\max_j|e_j|$: the score cannot grow without limit. (iv) If a class's evidence were independent with mean $\mu$ and variance $s^2$, then
+\begin{equation}\label{eq:moments}
+  \E[V_k]=\mu\,\frac{1-\gamma^{k}}{1-\gamma},\qquad \Var[V_k]=s^2\,\frac{1-\gamma^{2k}}{1-\gamma^{2}},
+\end{equation}
+geometric sums of $\mu$ and of $\gamma^{2(k-j)}s^2$. For $\gamma=1$ they become $k\mu$ and $ks^2$, a random walk
+whose peak over a long timeline is much larger than over a short one; for $\gamma<1$ they converge to $\mu/(1-\gamma)$
+and $s^2/(1-\gamma^2)$. The asymptotic separation of the classes,
+$\frac{|\mu_1-\mu_0|/(1-\gamma)}{s/\sqrt{1-\gamma^2}}=\frac{|\mu_1-\mu_0|}{s}\sqrt{\frac{1+\gamma}{1-\gamma}}$, equals
+that of an exact SPRT after $(1+\gamma)/(1-\gamma)=19$ independent posts; KDD~2023 timelines have at most 30 posts
+(median 7), so this cap rarely binds there.
+
+\paragraph{Time-aware leak (A8).} With timestamps, the continuous-time leaky integrator $\dot
+V(t)=-V(t)/\tau_V+\sum_ke_k\,\delta(t-t_k)$ decays exponentially between posts, $V_k=e^{-(t_k-t_{k-1})/\tau_V}V_{k-1}+e_k$.
+Parameterising $e^{-\Delta_0/\tau_V}=\gamma$ with a reference gap $\Delta_0$ gives
+\begin{equation}\label{eq:a8}
+  V_k=\gamma^{\,\Delta t_k/\Delta_0}\,V_{k-1}+e_k,\qquad \Delta t_k=t_k-t_{k-1}.
+\end{equation}
+We set $\Delta_0=13.0$ days, the pooled median gap between consecutive posts of the KDD~2023 users (from timestamps
+alone, without labels), so A8 equals the SNN for a user who posts every 13 days, forgets faster after long silences and
+keeps evidence through bursts. With the learned $\gamma\approx0.899$ the half-life is $\Delta_0\ln2/(-\ln\gamma)=84.4$
+days. The LIF layers keep their per-step leak.
+
+\paragraph{LSEL term by term.} In Equation~\eqref{eq:lsel} the factor $2c-1$ is $+1$ for at-risk users and $-1$ for
+the others, so the loss is small when $V$ is large and positive for at-risk users and large and negative for the
+others. The inner sum applies it after every post, so every prefix is a training example. The factor $1/K_i$ averages
+each user's prefixes, so a user with 30 posts counts as much as a user with one, and $1/M_c$ with $\frac12$ averages each
+class separately, so both classes count equally although 66\% (KDD~2023) or 59\% (C-SSRS) of users are at risk.
+
+\paragraph{Why the minimiser is the LLR.} For prefixes of a fixed length (ignoring the $1/K_i$ weights) the population
+loss $\frac12\int\bigl[p(x\mid1)\log(1+e^{-V(x)})+p(x\mid0)\log(1+e^{V(x)})\bigr]dx$ can be minimised pointwise.
+Setting the derivative to zero,
+\begin{equation}\label{eq:lselgrad}
+  -p(x\mid1)\,\sigma(-V)+p(x\mid0)\,\sigma(V)=0\quad\Longrightarrow\quad e^{V}=\frac{p(x\mid1)}{p(x\mid0)},
+\end{equation}
+so $V^\star(x)$ is the LLR of the prefix; the second derivative $(p(x\mid1)+p(x\mid0))\,\sigma(V)\sigma(-V)>0$ makes
+it the unique minimiser. Without class balancing the classes would be weighted by $\pi$ and $1-\pi$, and the minimiser
+would be the posterior log-odds of~\eqref{eq:bayes}; balancing removes the prior, which we add back in~\eqref{eq:prob}.
+This is the two-class case of the LSEL consistency result \citep{miyagawa2021lsel}.
+
+\paragraph{What the loss assumes.} (a) Training and test users are exchangeable. (b) The user's label applies to every
+prefix, including the first post: the SPRT setting, and the right target for early warning, but prefixes written
+before any sign of risk carry little evidence. (c) With the $1/K_i$ weights, a prefix of length $k$ of class $c$ gets
+the effective weight $\omega_c(x)=\E[K^{-1}\ind\{K\ge k\}\mid x_{1:k}=x,y=c]$, and the minimiser becomes
+$\lambda(x)+\log\frac{\omega_1(x)}{\omega_0(x)}$; the correction vanishes when the length of the rest of the timeline
+carries no class information.
+
+\paragraph{What the gradient does.} $\partial\ell(v;y)/\partial v=-(2y-1)\,\sigma\bigl(-(2y-1)v\bigr)\in(-1,1)$: a
+steady push of at most 1 when the score is confidently wrong, and none when it is confidently right. Through the output
+neuron a post's evidence collects credit from every later prefix, $\partial\mathcal{L}/\partial
+e_j=\sum_{k\ge j}\gamma^{k-j}\,\partial\mathcal{L}/\partial V_k+\eta\,\partial\LSEL(e)/\partial e_j$. On a small training
+set the network can separate the training users, and the loss keeps falling as $|V|$ grows on them, so nothing in the
+objective stops the scores from becoming too large; we observe exactly this (Figure~\ref{fig:training}).
+
+\paragraph{Mini-batches.} Batches of $B=16$ users weight user $i$ by $w_{y_i}=N/(2M_{y_i})$, with $N$ the number of
+training users. The batch loss $\frac1B\sum_{i}w_{y_i}L_i$, with $L_i=\frac{1}{K_i}\sum_k\ell(V_{i,k};y_i)$, is an
+unbiased estimate of~\eqref{eq:lsel}, because $\frac1N\sum_iw_{y_i}L_i=\frac12\sum_c\frac{1}{M_c}\sum_{i:y_i=c}L_i$.
+
+\paragraph{Alternatives we did not choose.} The LLLR loss of \citep{ebihara2021sprt}, $|y-\sigma(\lambda)|$, is bounded,
+but its pointwise expectation $p(x\mid1)(1-\sigma(V))+p(x\mid0)\sigma(V)$ is linear in $\sigma(V)$ and is minimised at
+$\sigma(V)\in\{0,1\}$: it rewards the sign of the LLR, not its size. Cross-entropy on the last post only trains the
+final decision (baseline B3). The unweighted logistic loss estimates the posterior log-odds, which mixes the training
+prior into the score.
+
+\paragraph{Temperature.} $\tau$ in~\eqref{eq:prob} is chosen on a log-spaced grid of 121 values in $[0.05,20]$ to
+minimise the negative log-likelihood of the validation users (averaged over each user's posts, then over users).
+
+\paragraph{The conformal rule as an order statistic.} The condition in~\eqref{eq:crc} allows at most
+$k^\star=\lfloor\alpha(n_0+1)-1\rfloor$ calibration peaks above $\thetahat$, so $\thetahat=S_{(n_0-k^\star)}$. The new
+user is flagged if and only if their peak is among the $k^\star+1$ largest of the $n_0+1$ peaks, and under
+exchangeability their rank is uniform, so
+\begin{equation}\label{eq:rank}
+  P(S_{\text{new}}>\thetahat)\le\frac{k^\star+1}{n_0+1}\le\alpha,
+\end{equation}
+with equality for continuous scores: $k^\star=3$ and $4/45=0.089$ on KDD~2023 ($n_0=44$), $k^\star=2$ and $3/34=0.088$ on
+C-SSRS ($n_0=33$). Given the calibration users, the FAR of a new user is $1-F_0(S_{(n_0-k^\star)})$, with $F_0$ the
+distribution function of the peaks of users not at risk. The $F_0(S_i)$ are independent uniform variables, whose $j$-th
+order statistic is $\mathrm{Beta}(j,n_0-j+1)$, so $\mathrm{FAR}\mid\text{calibration}\sim\mathrm{Beta}(k^\star+1,
+n_0-k^\star)$, and the rate observed on $m$ test users is beta-binomial divided by $m$, with the variance
+in~\eqref{eq:betabinom}. For KDD~2023 ($a=4$, $b=41$, $m=55$) this predicts a per-run SD of 0.057 and 37\% of runs above
+$\alpha$ by chance; for C-SSRS ($a=3$, $b=31$, $m\approx41.5$) 0.065 and 32\%. The $z$-test treats the five folds as
+independent (they share no test users; their calibration users overlap). The guarantee holds on average over
+calibration sets and over all users not at risk; it says nothing about a single fold, about users of a particular
+timeline length, or about misses.
+
+\paragraph{Operation counts.} Every spike of layer $\ell-1$ reaches $h$ neurons of layer $\ell\ge2$ through $W_\ell$,
+every spike reaches $h$ neurons through $R_\ell$ at the next step, and every layer-2 spike adds one read-out weight.
+The non-spiking twin computes the same parts with real values, at a dense-equivalent cost per post of
+\begin{equation}\label{eq:macs}
+  \mathrm{MAC}=T\,h^2\bigl((L-1)+L\cdot\ind[\text{recurrent}]\bigr)+h=4\cdot128^2\cdot3+128=196{,}736 .
+\end{equation}
+With firing rates $r_1,r_2$ (spikes per neuron per step) the expected SynOps are about $Th^2(2r_1+r_2)+Th\,r_2$, so the
+saving factor is roughly $3/(2r_1+r_2)$. The first layer's input $W_1x_k$ ($d\,h=98{,}304$ multiply-adds per post) is
+the same for every variant, and the frozen encoder costs far more (roughly $10^{10}$ multiply-adds for one RoBERTa-base
+pass over a typical post), so these counts compare only the sequential parts of the models.
+
+\paragraph{Procedure.} For each fold and seed: (1) z-score the post vectors with the fit users' statistics; (2) train
+on the fit users with early stopping on the validation loss; (3) fit $\tau$ on the validation users; (4) compute
+$\thetahat$ from the not-at-risk calibration users' peaks; (5) read every test timeline in order, raise the alarm
+by~\eqref{eq:alarm} and compute all metrics. Validation users serve only early stopping and $\tau$, calibration users
+only $\thetahat$, and test users only the reported numbers.

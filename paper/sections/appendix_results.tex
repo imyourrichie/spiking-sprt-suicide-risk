@@ -1,0 +1,274 @@
+% Additional results: every table is generated from report.md by scripts/make_paper_tables.py, every figure by
+% scripts/make_figures.py.
+\section{Additional results}\label{app:results}
+
+\subsection{The hypothesis test and paired comparisons}\label{app:paired}
+Figure~\ref{fig:hypothesis} shows the rule of Table~\ref{tab:rule} on KDD~2023 with fold-level detail.
+Tables~\ref{tab:paired-kdd} and~\ref{tab:paired-cssrs} compare the SNN with every other model on every metric. Each cell
+gives the mean paired difference (SNN minus the other model; for $\Flat$, AUROC, recall and ``flagged by onset''
+positive favours the SNN, for FAR, posts to alarm and ECE negative does), then the number of folds (of 5) in which the
+SNN is better, then the exact two-sided Wilcoxon $p$ over the 15 paired runs and over the 5 fold means. B1 has one run per
+fold, so only the fold-level test applies (``--'').
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/kdd2023_hypothesis_test.pdf}
+  \caption{The hypothesis test on KDD~2023. Left: $\Flat$ advantage of the SNN over each model; right: raw-ECE
+  advantage (positive values favour the SNN in both panels). Diamonds: mean over runs; dots: fold means; bars: one
+  across-run SD. The rule is met against a model only if its diamond lies right of its bar in both panels. The SNN
+  clears the bar only against default B2 on $\Flat$, and is less well calibrated than every rule target.}
+  \label{fig:hypothesis}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Paired comparisons on KDD~2023: SNN minus each model (folds favouring the SNN; $p$ over runs / over folds).}
+  \label{tab:paired-kdd}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/paired_kdd2023}
+  \end{adjustbox}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Paired comparisons on Reddit C-SSRS: SNN minus each model (folds favouring the SNN; $p$ over runs / over
+  folds). There is no onset on C-SSRS, and A8 needs timestamps.}
+  \label{tab:paired-cssrs}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/paired_cssrs}
+  \end{adjustbox}
+\end{table}
+
+\FloatBarrier
+\subsection{Earliness and the onset of risk}\label{app:earliness}
+Figure~\ref{fig:recall} shows why B1 wins on $\Flat$: it catches users with short timelines, the sequential models
+users with long ones. Table~\ref{tab:onset} measures earliness relative to the onset. The SNN flags 6.9\% of at-risk
+users at or before their onset post, and its correct alarms come 143 days after the user's first post. B1's high
+``flagged by onset'' (0.201) and its lead of 0 come from its first-post decisions, which coincide with the onset for the
+33\% of at-risk users whose first post is already at risk; its share flagged before the onset (0.089) is within one SD
+of its FAR (0.069). The best onset-relative score belongs to B2-obl ($\Flat$ (onset) 0.442 vs.\ 0.368 for the SNN;
+$p=0.010$ over runs, SNN better in 1 of 5 folds), whose alarms trail the onset by 1.7 posts. Figure~\ref{fig:onset} and
+Table~\ref{tab:onsetcurve} average the predicted risk around the onset: the SNN's rises from 0.663 three posts before
+to 0.692 at the onset and 0.734 three posts later, while B1 jumps from 0.641 to 0.726 at the onset and then declines, and
+B2-obl jumps to 0.719 and keeps rising to 0.752. The SNN's per-post evidence $e_k$ does respond to the onset post (it
+predicts the post's own label with AUROC 0.737, against 0.654 for the accumulated $V_k$; Table~\ref{tab:postlevel}),
+but $V_k$ mixes it with the evidence of earlier, risk-free posts: accumulation helps against noise and costs reaction
+time. Every model flags more severe users more often (Table~\ref{tab:levels}; SNN: 24\% of Ideation, 40\% of Behavior and
+54\% of Attempt users).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/kdd2023_recall_by_history.pdf}
+  \caption{Share of at-risk test users flagged on KDD~2023, by how many posts they wrote (networks: mean of 3 seeds;
+  users pooled over the 5 test folds). B1 catches more users with short timelines because it decides at once; the
+  sequential models catch more users with long timelines because their evidence keeps growing. No at-risk test user
+  has a single post.}
+  \label{fig:recall}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Earliness relative to the onset of risk on KDD~2023 (the user's first at-risk post). $\Flat$ (onset) counts
+  the delay from the onset; \emph{flagged by onset}: at-risk users flagged at or before their onset post;
+  \emph{flagged before onset}: among at-risk users whose first post is not at risk, those flagged strictly before the
+  onset; \emph{correct alarms by onset}: share of correct alarms at or before the onset; lead: onset minus alarm, in
+  posts and days ($<0$: after the onset); days to alarm: from the user's first post. Compare \emph{flagged before onset}
+  with the FAR in Table~\ref{tab:main}.}
+  \label{tab:onset}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/onset}
+  \end{adjustbox}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/kdd2023_onset_curve.pdf}
+  \caption{Mean temperature-scaled risk $\hat p^{\,\tau}_k$ at posts relative to the onset of risk (KDD~2023, at-risk
+  test users; dashed lines: mean over all posts of users never at risk). Before the onset every model sits at the level
+  of users never at risk. At the onset the window-based B2-obl and the running mean B1 jump; the SNN rises gradually
+  over the following posts, as an accumulator with leak $\gamma=0.9$ does.}
+  \label{fig:onset}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Mean temperature-scaled risk at posts relative to the onset (0 = first at-risk post), at-risk test users of
+  KDD~2023; last column: mean over all posts of users never at risk (Figure~\ref{fig:onset}).}
+  \label{tab:onsetcurve}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/onset_curve}
+  \end{adjustbox}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Post-level AUROC on KDD~2023: how well each per-post score predicts the post's own label, over all test
+  posts and within at-risk users. $e_k$ exists only for the spiking models and B3.}
+  \label{tab:postlevel}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/postlevel}
+  \end{adjustbox}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Recall by the user's most severe label on KDD~2023 (mean $\pm$ SD over runs).}
+  \label{tab:levels}
+  \input{tables/levels}
+\end{table}
+
+\FloatBarrier
+\subsection{False alarms and the guarantee}\label{app:far}
+Table~\ref{tab:far} tests each model's false-alarm rate against the beta-binomial distribution~\eqref{eq:betabinom};
+Table~\ref{tab:far-groups} splits it by group and timeline length. For every sequential model the FAR grows with
+timeline length (SNN on C-SSRS: 0.009, 0.086 and 0.143), because a longer timeline gives the score more chances to cross
+the threshold. On C-SSRS, Indicator users, who discuss risk without current ideation, are falsely flagged five times as
+often as Supportive users (0.128 vs.\ 0.025).
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Observed false-alarm rate against the distribution implied by the conformal guarantee~\eqref{eq:betabinom}.
+  $\E$[FAR]: $(k^\star+1)/(n_0+1)$; predicted SD per run: beta-binomial with $m$ not-at-risk test users per fold;
+  $z$: standardised difference of the mean of the five fold means; consistent if $z<1.645$. Last column: share of runs
+  with FAR $>\alpha$, observed and predicted. KDD~2023: $n_0=44$, $m=55$; C-SSRS: $n_0=33$, $m=41$--$42$.}
+  \label{tab:far}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/far}
+  \end{adjustbox}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{False alarms by group and the miss rate (mean $\pm$ SD over runs). On KDD~2023 every user who is not at
+  risk is labelled Indicator, so the Supportive column is empty. Timeline-length groups differ between the datasets
+  because KDD~2023 timelines have at most 30 posts.}
+  \label{tab:far-groups}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/far_groups}
+  \end{adjustbox}
+\end{table}
+
+\FloatBarrier
+\subsection{Calibration, training and cost}\label{app:calibration}\label{app:training}
+Figure~\ref{fig:reliability} and Table~\ref{tab:calibration} show calibration at the decision point. B1's temperature is
+close to 1 (0.90): the regularised linear model is calibrated as trained. Figure~\ref{fig:training} and
+Table~\ref{tab:training} show the training behaviour behind the SNN's over-confidence: the selected models have seen the
+training users once or twice (25 updates per epoch). The non-spiking twin behaves the same way, more slowly; B2, trained
+with a ten times smaller learning rate, stops at epoch 14.7 on average. Table~\ref{tab:cost} gives firing rates,
+operation counts and learned leaks: the leaks end at $\bar\beta=0.900$ in both layers and $\gamma=0.898$, their initial
+values, and the measured saving matches the estimate $3/(2r_1+r_2)$ of Appendix~\ref{app:method}. On the CPU we used,
+the SNN is not faster than A1.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/kdd2023_reliability.pdf}
+  \caption{Reliability of the risk probability at the decision point on KDD~2023, pooled over runs. Left: raw
+  $\hat p=\sigma(V+\log\frac{\rho}{1-\rho})$; right: temperature-scaled. Points on the diagonal are perfectly
+  calibrated. The SNN's raw probabilities are over-confident at both ends; temperature scaling repairs most of this.}
+  \label{fig:reliability}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Calibration at the decision point (mean $\pm$ SD over runs): ECE and Brier score of the raw and the
+  temperature-scaled probability, the fitted temperature $\tau$ and the alarm threshold $\thetahat$.}
+  \label{tab:calibration}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/calibration}
+  \end{adjustbox}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/kdd2023_training_curves.pdf}
+  \caption{Training and validation loss of the SNN and its non-spiking twin on KDD~2023 (log scale; median over runs,
+  band: interquartile range). The dotted line is the loss of predicting $V=0$ for everyone,
+  $(1+\eta)\ln2=0.762$. Early stopping selects epoch 1 or 2 in every run; afterwards the training loss keeps falling
+  while the validation loss rises more than tenfold.}
+  \label{fig:training}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Training behaviour: epoch selected by early stopping (mean and range over runs), runs that stopped at epoch
+  1 or 2, epochs run (best epoch + patience 10) and minutes per run on the CPU. B1 is fitted to convergence for each value
+  of $C$ (KDD~2023: $C$ chosen 0.003, 0.01, 0.003, 0.003, 0.001 in the five folds).}
+  \label{tab:training}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/training}
+  \end{adjustbox}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Spiking activity, cost and learned leaks (mean $\pm$ SD over runs). Firing: spikes per neuron per time step
+  (for A1, the mean sigmoid activation). SynOps: measured spike-triggered additions per post beyond the input layer;
+  dense-equivalent MACs: the multiply-adds the same parts need with real-valued units~\eqref{eq:macs}, which A1
+  actually computes. The input layer adds 98{,}304 dense multiply-adds per post for every model. Half-life of $\gamma$
+  in posts (A8: in units of $\Delta_0=13$ days) and in days.}
+  \label{tab:cost}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/cost}
+  \end{adjustbox}
+\end{table}
+
+\FloatBarrier
+\subsection{Robustness}\label{app:more}
+Table~\ref{tab:robust} gives the post-order test (A7) and the results on users with at least three posts. On C-SSRS,
+where the post order is an assumption, reversing or shuffling changes the SNN's $\Flat$ by less than 0.02, so the
+conclusions there do not depend on that assumption.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Robustness (mean $\pm$ SD over runs): users with at least three posts ($K\ge3$), and the post-order test
+  A7, in which calibration and test timelines are read reversed or shuffled and the threshold is recomputed.}
+  \label{tab:robust}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/robust}
+  \end{adjustbox}
+\end{table}
+
+\FloatBarrier
+\section{Ablation details}\label{app:ablations}
+Table~\ref{tab:ablation} gives every ablation's results and Table~\ref{tab:ablation-delta} the paired differences with
+$p$-values; Figure~\ref{fig:ablations} plots them. Details not in Section~\ref{sec:ablations}: A1 lowers AUROC by 0.017
+and 0.009; removing recurrence narrowly misses the synthetic check (AUROC gain 0.10, needed $>0.10$); $T=1$ lowers $\Flat$
+by 0.049 on KDD~2023 ($p=0.035$ over runs) and its smaller scores are better calibrated raw (ECE $-0.045$); $T=8$
+(52{,}009 additions per post) alarms 1.0 post earlier on KDD~2023 but lowers AUROC in all 5 folds on C-SSRS and misses
+the synthetic check, for reasons we have not isolated; A6's AUROC loss on KDD~2023 has $p=0.041$ over runs; and A8 flags
+its correctly flagged users sooner in calendar time (86 vs.\ 143 days after their first post) at about the same number of
+posts (5.0 vs.\ 5.2), which reflects which users it catches rather than faster detection.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Ablations of the SNN, one change each (test users, mean $\pm$ SD over 15 runs). Ops / post: measured
+  spike-triggered additions (add.) or dense multiply-adds (MAC) beyond the input layer. Synthetic check: whether the
+  variant learned to accumulate evidence on synthetic users before training (AUROC gain from post 1 to post 10; the
+  main model must pass, $>0.10$).}
+  \label{tab:ablation}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/ablation}
+  \end{adjustbox}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Paired differences, ablation minus SNN (mean over the 15 paired runs). In brackets: number of folds (of 5)
+  in which the ablation is better (higher $\Flat$ and AUROC; lower ECE and posts to alarm), then the exact two-sided
+  Wilcoxon signed-rank $p$ over the 15 runs / over the 5 fold means (leading zero omitted; the smallest possible
+  fold-level value is .062).}
+  \label{tab:ablation-delta}
+  \begin{adjustbox}{max width=\textwidth}
+  \input{tables/ablation_delta}
+  \end{adjustbox}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/kdd2023_ablations.pdf}
+  \caption{Ablations on KDD~2023: $\Flat$ (left) and AUROC after all posts (right). Large dots: mean over runs; bars:
+  $\pm$ one SD; small dots: fold means; dashed line: the SNN. On this dataset no single change moves $\Flat$ by more
+  than about half an across-run SD; on C-SSRS (Figure~\ref{fig:cssrs-ablations}) depth and the output leak matter
+  clearly.}
+  \label{fig:ablations}
+\end{figure}

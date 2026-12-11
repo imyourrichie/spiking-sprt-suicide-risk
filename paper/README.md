@@ -1,7 +1,8 @@
 # Report (LaTeX)
 
 The course report: *Spiking Networks as Learned Sequential Tests for Early, Calibrated Suicide-Risk Alerts*.
-This is a draft. It is longer than the 4–6 page limit on purpose and will be trimmed (see "Status" below).
+The main text (abstract to AI tool declaration) fits in 6 pages; the references start on page 6 and the appendix
+follows. The longer first draft, with everything in the main text, is kept at the git tag `report-long-draft`.
 
 ## Compile
 
@@ -30,8 +31,8 @@ figures/           GENERATED, do not edit: copies of ../figures/<dataset>/*.pdf,
 references.bib     the bibliography (natbib, plainnat style, numbered citations)
 ```
 
-The main text is two-column (a 6.875 in × 8.875 in text block, close to the CVPR template). The appendix is set in
-one column.
+The main text is two-column (a 6.875 in × 8.875 in text block, close to the CVPR template), with the heading spacing
+of the NeurIPS style file. The appendix is set in one column.
 
 ## Regenerating the tables and figures
 
@@ -77,6 +78,10 @@ checked against the original sources before submission:
 - Required sections (course guideline §4.2) are all present: abstract, introduction and research question, related
   work, method, experimental setup, results, ablations, limitations and failure analysis, conclusion, references,
   contribution table and AI tool declaration. A data section and an appendix were added.
-- Length: about 21 pages of main text, against a limit of 4–6 pages excluding references. The appendix is
-  allowed but is read only where the main text points to it, so the trim should move whole tables and figures to the
-  appendix and keep a one-line pointer to each in the main text.
+- Length: the main text, including the contribution table and the AI tool declaration, ends on page 6 (limit: 4–6
+  pages excluding references), with about a third of a column to spare for the citations still to be added. Keep
+  it there: anything new in the main text has to replace something.
+- The main text has three compact tables (`tables/main_compact`, `rule_compact`, `ablation_compact`, made by
+  `make_paper_tables.py`) and one figure (`figures/kdd2023_score_growth_col.pdf`, the column-width version made by
+  `scripts/make_figures.py`). Every other table and figure, the derivations and the setup details are in the
+  appendix, and the main text points to each of them.

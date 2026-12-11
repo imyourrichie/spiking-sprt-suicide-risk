@@ -1,12 +1,8 @@
 \section{Conclusion}\label{sec:conclusion}
-We built a Spiking SPRT: a recurrent spiking network whose leaky output neuron is trained with LSEL to track the
-log-likelihood ratio of a user's posts, with an alarm threshold from conformal risk control. On two Reddit
-suicide-risk datasets, with 15 runs per model, three baselines and eight ablations, it does not raise earlier or
-better-calibrated alarms than SPRT-TANDEM and a non-spiking twin, so the proposal's hypothesis is rejected. The
-experiments nevertheless establish four things. A conformal threshold on peak scores gives sequential alarms a
-false-alarm guarantee that holds in practice, and its exact beta-binomial spread is the right yardstick for checking
-it. A bounded evidence accumulator is necessary for one threshold to serve timelines of different lengths; without
-it, alarms come late. Spikes cost nothing in accuracy and cut the recurrent arithmetic by a factor of 7--8. And on
-timestamped data with post-level labels, every model detects risk only after it has been written about, and the
-latency-weighted $\Flat$ favours models that decide at the first post. Better representations, length-aware
-thresholds and a scale-regularised loss are the next steps.
+A Spiking SPRT, a recurrent SNN whose leaky output neuron is trained to track the LLR and alarms at a conformal
+threshold, does not raise earlier or better-calibrated suicide-risk alarms than SPRT-TANDEM or its non-spiking twin on
+two Reddit datasets, so the hypothesis is rejected. Three findings stand: a conformal threshold on peak scores gives
+sequential alarms a false-alarm guarantee that holds, with a beta-binomial yardstick to check it; one threshold needs a
+bounded accumulator; and spikes cut the sequential arithmetic 7--8 times at no cost in accuracy. Every model detects
+risk only after it is written about; better post representations, length-aware thresholds and a scale-regularised
+loss are the next steps.

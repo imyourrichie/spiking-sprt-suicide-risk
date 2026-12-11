@@ -36,6 +36,16 @@
 \setcounter{totalnumber}{6}
 \setlist{itemsep=1pt,topsep=3pt,parsep=0pt,leftmargin=*}
 
+% ---- section headings: the spacing of the NeurIPS style file (neurips_2023.sty) -------------------------------------
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-2.0ex \@plus -0.5ex \@minus -0.2ex}%
+  {1.5ex \@plus 0.3ex \@minus 0.2ex}{\large\bfseries\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.8ex \@plus -0.5ex \@minus -0.2ex}%
+  {0.8ex \@plus 0.2ex}{\normalsize\bfseries\raggedright}}
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{1.5ex \@plus 0.5ex \@minus 0.2ex}{-1em}%
+  {\normalsize\bfseries}}
+\makeatother
+
 % ---- notation -----------------------------------------------------------------------------------------------------
 \definecolor{snnblue}{HTML}{2A78D6}
 \definecolor{inkgray}{HTML}{52514E}
@@ -59,7 +69,7 @@
 \author{Phong Tran\\
 University of South Florida\\
 CIS 6930 Generative AI (graduate), Fall 2026}
-\date{Draft of December 10, 2026}
+\date{}
 
 \begin{document}
 \maketitle
@@ -83,6 +93,12 @@ CIS 6930 Generative AI (graduate), Fall 2026}
 
 \onecolumn  % the appendix is set in one column so its wide tables and figures sit next to their text
 \appendix
+\input{sections/appendix_method}
+\FloatBarrier
+\input{sections/appendix_data}
+\FloatBarrier
+\input{sections/appendix_results}
+\FloatBarrier
 \input{sections/appendix}
 
 \end{document}

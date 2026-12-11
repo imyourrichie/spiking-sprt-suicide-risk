@@ -1,70 +1,27 @@
 \section{Introduction and research question}\label{sec:intro}
-
 People sometimes write about suicidal thoughts on social media before anyone around them knows
-\addcite{prevalence / disclosure of suicidal ideation online}. A screening tool that reads posts could direct the
-attention of trained human reviewers to people who may need help. Three properties decide whether such a tool is
-useful. It must be \emph{early}: it should flag a person after as few posts as possible. It must be \emph{careful}: it
-should rarely flag people who are not at risk, because every false alarm costs reviewer time and erodes trust in the
-tool, and the rate of false alarms should be controlled rather than merely measured. And it must be \emph{honest about
-its confidence}: a predicted risk of 0.8 should be right about 80\% of the time \citep{guo2017calibration}, so that
-reviewers can prioritise.
+\addcite{prevalence / disclosure of suicidal ideation online}. A tool that reads posts as they arrive could point
+trained reviewers to people who may need help, if it is \emph{early}, \emph{careful} (its rate of false alarms, which
+cost reviewer time, is controlled) and \emph{calibrated} (a predicted risk of 0.8 is right about 80\% of the time
+\citep{guo2017calibration}). Most models classify a whole timeline \citep{gaur2019cssrs,sawhney2022sasi} or single
+posts \citep{lee2023kdd}. Reading post by post instead poses a decision after every post: alarm now, or wait. Wald's
+SPRT \citep{wald1945sequential} sums the per-post LLR until it crosses a bound; SPRT-TANDEM \citep{ebihara2021sprt}
+learns the LLR of dependent sequences with a recurrent network. A leaky integrate-and-fire (LIF) neuron has the same
+shape: its potential sums input, slowly forgets and fires at a threshold, and spiking networks compute with sparse
+binary events that event-driven hardware runs cheaply \addcite{neuromorphic hardware / energy of SNNs}.
 
-Most published models for suicide-risk assessment on social media read a user's whole timeline and then classify it
-\citep{gaur2019cssrs,sawhney2022sasi} \addcite{more timeline classifiers}, or classify each post on its own
-\citep{lee2023kdd}. In practice posts arrive one at a time, and after each post the system faces a \emph{sequential
-decision}: raise an alarm now, or wait for more evidence. Waiting gives more evidence but costs time. Statistics has a
-classic answer to this trade-off, the sequential probability ratio test (SPRT) \citep{wald1945sequential}: add up the
-log-likelihood ratio (LLR) of the observations, a number that says how much more likely the data are under ``at
-risk'' than under ``not at risk'', and stop as soon as the sum crosses a bound. SPRT-TANDEM \citep{ebihara2021sprt}
-made this practical for high-dimensional data by \emph{learning} the LLR with a recurrent network, and the LSEL loss
-\citep{miyagawa2021lsel} gives a training objective whose minimiser is the LLR.
+\paragraph{Research question.} Does a recurrent spiking neural network, whose output neuron's membrane potential is
+trained to track the log-likelihood ratio of a user's posts, raise earlier and better-calibrated suicide-risk alarms
+than a non-spiking sequential test and an architecture-matched non-spiking twin, at the same guaranteed false-alarm
+rate?
 
-A leaky integrate-and-fire (LIF) neuron has the same shape as an SPRT: its membrane potential sums input, slowly
-forgets, and fires when it crosses a threshold. A spiking neural network (SNN) can therefore carry evidence across
-posts in its membrane state and fire the alarm itself, and because spiking units communicate with binary events, the
-computation reduces to sparse additions, which neuromorphic hardware can run at low energy
-\addcite{neuromorphic hardware / energy of SNNs}. This suggests a \emph{Spiking SPRT}: a recurrent SNN that reads a
-timeline post by post, whose leaky output neuron is trained so that its potential estimates the LLR, and whose firing
-threshold is set by conformal risk control \citep{angelopoulos2024crc}, which guarantees that the expected false-alarm
-rate on users who are not at risk stays below a chosen level $\alpha$.
+\paragraph{Falsification rule (fixed in the proposal).} The hypothesis is rejected if, at $\alpha=0.10$, the SNN does
+not beat both SPRT-TANDEM (B2) and its non-spiking twin (A1) by more than one across-run standard deviation (SD) on both
+the latency-weighted $\Flat$ \citep{parapar2021erisk} and the raw expected calibration error (ECE).
 
-\paragraph{Research question.} This project asks whether a recurrent spiking neural network, whose output neuron's
-membrane potential is trained to track the log-likelihood ratio of a user's posts, raises earlier and
-better-calibrated suicide-risk alarms than a non-spiking sequential test and an architecture-matched non-spiking twin,
-at the same guaranteed false-alarm rate.
-
-\paragraph{Falsification rule (fixed in the proposal).} The hypothesis is wrong if, at $\alpha=0.10$, the SNN does not
-beat both the non-spiking sequential test (B2, SPRT-TANDEM) and its non-spiking twin (A1) by more than one across-run
-standard deviation on both the latency-weighted $\Flat$ \citep{parapar2021erisk} and the expected calibration error
-(ECE) \citep{guo2017calibration}.
-
-\paragraph{Contributions.}
-\begin{itemize}
-  \item \textbf{A spiking sequential test.} A recurrent two-layer LIF network whose leaky output neuron is trained with
-    the class-balanced LSEL loss after every post, so that its membrane potential is an estimate of the LLR of the
-    posts read so far (Section~\ref{sec:method}). With a leak $\gamma<1$ it is an exponentially weighted SPRT whose
-    score stays bounded; we derive the consequences for the alarm threshold.
-  \item \textbf{A false-alarm guarantee for sequential alarms, and a check of it.} Conformal risk control on the peak
-    scores of calibration users bounds the expected false-alarm rate. We derive the exact distribution of the
-    false-alarm rate that the guarantee implies for a finite calibration and test set (a beta-binomial), which turns
-    ``FAR $\le\alpha$ on average'' into a testable prediction for every model (Section~\ref{sec:crc}).
-  \item \textbf{An evaluation of early detection relative to the onset of risk.} On the KDD 2023 Reddit timelines
-    \citep{lee2023kdd}, which have timestamps and a risk label on every post, we measure earliness in posts, in days,
-    and relative to each user's first at-risk post, and we test a time-aware leak that decays per day instead of per
-    post (ablation A8).
-  \item \textbf{Controlled comparisons and a negative result.} Three baselines (four models), eight ablations, two
-    datasets and 15 runs per model show that the hypothesis is not supported, and isolate why: what matters is a
-    bounded evidence accumulator and a decision rule that can act at the first post; spikes neither help nor hurt
-    accuracy, but cut the arithmetic of the sequential part by a factor of 7--8 (Sections~\ref{sec:results}
-    and~\ref{sec:ablations}).
-\end{itemize}
-
-\paragraph{Summary of findings.} On KDD 2023 (Table~\ref{tab:main}), the SNN reaches $\Flat=0.299\pm0.096$ with
-AUROC 0.692 and a false-alarm rate of 0.108 at $\alpha=0.10$, which is within the spread the guarantee predicts. It
-beats the default SPRT-TANDEM on $\Flat$ by more than one standard deviation (0.101 vs.\ 0.096) because that model's
-score grows without bound on long timelines and its alarms come late (8.5 posts vs.\ 5.2), but it is less well
-calibrated than SPRT-TANDEM before temperature scaling, and it does not beat the oblivious SPRT-TANDEM (0.328) or the
-non-spiking twin by a meaningful margin. A logistic regression on the running mean of post vectors has the highest
-$\Flat$ (0.374) although it has the lowest $F_1$, because it decides at the first post, where the latency penalty is
-zero. The replication on Reddit C-SSRS gives the same picture. The proposal's hypothesis is therefore rejected on both
-datasets; the remaining sections explain the mechanisms behind each comparison.
+\paragraph{Contributions.} (1) A \emph{Spiking SPRT}: recurrent LIF layers and a leaky output neuron trained with the
+LSEL loss \citep{miyagawa2021lsel} after every post, so that its potential estimates the LLR (Section~\ref{sec:method}).
+(2) A conformal false-alarm threshold for sequential alarms, with a beta-binomial check of the guarantee
+(Section~\ref{sec:crc}). (3) Earliness relative to the first at-risk post, on data with post-level labels
+\citep{lee2023kdd}. (4) A controlled negative result: four comparison models, eight ablations, two datasets and 15
+runs per model show that the hypothesis fails, and why (Sections~\ref{sec:results}--\ref{sec:limitations}).

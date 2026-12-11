@@ -1,0 +1,129 @@
+\section{Data and setup details}\label{app:data}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{The two datasets after preparation (numbers from the prepared files; splits shown for fold 0, the other
+  folds are the same size). KDD~2023 is the primary dataset; Reddit C-SSRS is the proposal's dataset and serves as a
+  replication. ``At risk'' means Ideation, Behavior or Attempt; on KDD~2023 a user is at risk if any of their posts is
+  (``ever at risk''). $n_0$: calibration users not at risk, which set the alarm threshold.}
+  \label{tab:data}
+  \input{tables/data}
+\end{table}
+
+\paragraph{KDD~2023.} The file has 7{,}592 rows. 86 rows repeat a post already present (same author, id and text, with
+the same instant written in the other of two timestamp formats, \texttt{YYYY-MM-DD H:MM:SS} in UTC and epoch
+milliseconds); we parse both formats, check that duplicates agree and keep one copy, which leaves 7{,}506 posts of 818
+users written between March 2010 and December 2020. Five duplicate pairs disagree on the label; we keep the more severe
+one. Posts are ordered by timestamp (ties broken by post id), and users get pseudonymous ids. From the released file we
+use only the post id, author, time, the post's risk label and the preprocessed text, not the subreddit (which would
+reveal the label: posts in r/SuicideWatch are mostly labelled at risk), the bipolar-disorder labels or the precomputed
+embeddings. The median onset is at post 3, but for 180 of the 543 at-risk users (33\%) the first post is already at
+risk, so for them no alarm can precede the onset. Users wrote a median of 7 posts (interquartile range 4--12); 130 have
+three posts or fewer. Posts are long (median 118 words), and a timeline spans a median of 283 days. Three caveats
+shape the results: the user label is derived from the posts the model reads, so ``ever at risk'' detection is partly
+post-level detection; users never at risk have only Indicator posts and come mostly from bipolar-disorder communities,
+while many at-risk posts come from r/SuicideWatch, so the text may carry a community's style as well as risk; and our
+user-level task differs from the post-level task of \citep{lee2023kdd}, so our numbers are not comparable with theirs.
+
+\paragraph{Reddit C-SSRS.} The five user labels are Supportive (108), Indicator (99), Ideation (171), Behavior (77) and
+Attempt (45); Indicator users talk about risk without current ideation and are the hardest test for false alarms.
+The order of posts is the order of the file, which SASI \citep{sawhney2022sasi} describes as chronological but the
+dataset's documentation does not state; we treat it as an assumption and test it (ablation A7). 64 users have a single
+post. Two defects of the source file: 28 timelines stop at 32{,}759 characters (a spreadsheet cell limit), so their
+last post is partial and later posts are missing; we keep and flag them, and results without them are unchanged
+($\Flat$ 0.392 vs.\ 0.394). And the authors' medical-entity normalisation replaced some ordinary words, for example
+``like'' by ``Hyperactive behavior'' about 1{,}600 times; we undo the two unambiguous replacements (``like'' and
+``left''). The repair made no measurable difference on test users (AUROC 0.766 vs.\ 0.762, $p=0.39$).
+
+\paragraph{Splits.} The fold assignment is stored with the data, so every model and seed sees exactly the same users,
+which makes paired comparisons possible. On KDD~2023 each fold has 393 fit, 131 validation, 130--131 calibration and
+163--164 test users, with exactly $n_0=44$ calibration users not at risk.
+
+\subsection{Setup details}\label{app:setup}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Settings of the SNN (from the runs' saved configurations). All were fixed in the proposal before any test
+  run and are identical on both datasets, except the latency-penalty slope $p$, which follows the same rule on each.}
+  \label{tab:hparams}
+  \footnotesize
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Setting & Value \\
+    \midrule
+    Encoder (frozen) & \texttt{mental/mental-roberta-base}, mean pooling over 512-token chunks (at most 8) \\
+    LIF layers $L$, neurons per layer $h$ & 2, 128 (about 148{,}000 trainable parameters) \\
+    Time steps per post $T$ & 4 \\
+    Threshold $\vartheta$, reset & 1, soft (subtract $\vartheta$) \\
+    Leaks $\beta_\ell$, $\gamma$ & learnable, initialised at 0.9 \\
+    Surrogate gradient & arctan, $1/(1+\pi^2z^2)$ \\
+    Per-post loss weight $\eta$ & 0.1 \\
+    Optimiser & Adam, learning rate $10^{-3}$, no dropout \\
+    Batch & 16 users \\
+    Epochs & $\le100$, early stopping on validation loss, patience 10 \\
+    Gradient clipping (norm) & 1.0 \\
+    Training crop & first 100 posts (evaluation: all posts) \\
+    False-alarm level $\alpha$ & 0.10 \\
+    Latency penalty $p$ & $\ln3/6=0.183$ (KDD~2023), $\ln3/7=0.157$ (C-SSRS) \\
+    Folds $\times$ seeds & $5\times3$ (seeds 0, 1, 2) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Baselines.} The baselines share the SNN's evaluation code verbatim; their copy reproduces all 600 metric
+values of the 15 SNN runs (largest difference $2\times10^{-9}$). B1 scores the running mean
+$\bar x_k=\frac1k\sum_{j\le k}x_j$ linearly, $s_k=\beta^\top\bar x_k+b$, and is trained on every prefix with weight
+$w_{y_i}/K_i$, which makes its loss exactly~\eqref{eq:lsel}: B1 and the SNN estimate the same LLR and differ only in the
+model. Its inverse L2 strength $C$ is chosen per fold from $\{10^{-4},3\cdot10^{-4},\dots,1\}$ by the validation LSEL.
+B2 copies the LSTM, activation functions, window slicing, TANDEM formula and losses of the authors' code verbatim (MIT
+License) with their defaults: Markov order $N=5$, LSTM width 64, B2Bsqrt output activation, trainable positional
+encoding, multiplet cross-entropy and LSEL losses with weights 0.6 and 0.3, AdamW with learning rate $10^{-4}$. Its
+TANDEM estimate is
+\begin{equation}\label{eq:tandem}
+  \hat\lambda_t=\sum_{j=1}^{t-N}\ell(x_{j:j+N})-\sum_{j=2}^{t-N}\ell(x_{j:j+N-1})\quad(t>N+1),
+\end{equation}
+and $\hat\lambda_t=\ell(x_{1:t})$ for $t\le N+1$, with $\ell(\cdot)$ the LSTM's class log-odds after a window: the first
+sum adds every full window, the second removes the overlaps counted twice, which is exact if each post depends only on
+the previous $N$. B2-obl keeps only the latest window, $\hat\lambda_t=\ell(x_{t-N:t})$. Three adaptations were needed:
+zero-padding with masking for timelines of 1 to 292 posts (exact, since the model only looks backwards; checked), the
+SNN's class weights in both losses (without weights and with equal lengths our losses equal theirs exactly), and our
+one-sided alarm and threshold instead of their two-sided thresholds. B2 uses the SNN's batches of 16 users with early
+stopping rather than the authors' batch size of 150, which would give two updates per epoch here. B3 is the SNN trained
+with the class-balanced cross-entropy on each user's last score, $\ell(V_{i,K_i};y_i)$, on full timelines.
+
+\paragraph{Ablations and the synthetic check.} A1 replaces the step $\Theta$ in~\eqref{eq:lif} by a sigmoid, so units
+send values in $(0,1)$; everything else is unchanged. A2 uses one LIF layer, or $R_\ell=0$; A3 uses $T=1$ or 8; A4 fixes
+$\gamma=1$; A5, the read-out, is reported inside every run (raw and temperature-scaled probabilities; the proposal's
+firing-rate read-out was not implemented because the output neuron is non-spiking by design); A6 uses
+\texttt{roberta-base} \citep{liu2019roberta}; A7 reads every trained model's calibration and test timelines reversed and
+shuffled, with $\thetahat$ recomputed; A8 uses the per-day leak~\eqref{eq:a8}. Before training, every variant runs a
+synthetic check: on 600 synthetic users with 10 posts of 16-dimensional Gaussian vectors, where at-risk users have one
+coordinate shifted by 0.5, the model must learn to accumulate evidence (AUROC after 10 posts at least 0.10 above the
+AUROC after one post and above 0.75, with $V$ drifting up for at-risk users and down for the others; the ideal AUROCs
+are 0.64 and 0.87). The main model must pass; an ablation's miss is recorded and reported.
+
+\paragraph{Onset metrics (KDD~2023).} For at-risk users with onset post $k_{\mathrm{on}}$: \emph{$\Flat$ (onset)} counts
+the delay from the onset, $\pen(\max(\hat k-k_{\mathrm{on}}+1,1))$, so an alarm at or before the onset is not
+penalised; \emph{flagged by onset} is the share of at-risk users flagged at or before their onset post; \emph{flagged
+before onset} is, among at-risk users whose first post is not yet at risk, the share flagged strictly before the onset
+(to be read against the FAR, since an early alarm can be luck); and the \emph{lead} is $k_{\mathrm{on}}-\hat k$ in posts
+and in days. AUROC after $k$ posts carries the last score forward for users with fewer posts. FAR is also reported by
+timeline length and, on C-SSRS, by label; ECE uses 10 equal-width bins. The latency penalty's slope makes it equal
+0.5 at the median timeline length, since $\pen(k_{\mathrm{med}})=\frac12$ solves to $e^{-p(k_{\mathrm{med}}-1)}=\frac13$.
+
+\paragraph{Statistics.} Runs of the same fold share their test users, so the 15-run Wilcoxon $p$-values overstate
+certainty, while the fold-level test is conservative (with 5 pairs its smallest two-sided $p$ is $2/2^5=0.0625$); we
+compute both exactly over all sign patterns, including ties. Because B2 has two versions, the hypothesis rule is applied
+to both.
+
+\paragraph{Use of the test set.} On KDD~2023 every model was evaluated once on the test users with its configuration
+fixed in advance (the configuration was frozen on 2026-11-10, before the dataset was added). On C-SSRS two choices
+were made after seeing test results, and both outcomes are reported: we kept the proposal's training settings rather
+than a regularised preset that fixed the score scale on validation users but detected worse on test, and B2-obl was run
+after B2 had performed poorly on test (it was chosen on validation users, where it predicted its test result well).
+Every test evaluation is logged in the repository.
+
+\paragraph{Implementation.} The SNN is a long chain of small operations and ran about nine times slower on the
+laptop's GPU than on its CPU, so everything ran on the CPU. Re-running a configuration in the same environment
+reproduces its numbers; across PyTorch versions (2.6 vs.\ 2.14) results differed by up to about 0.01 in $\Flat$, AUROC
+and ECE.

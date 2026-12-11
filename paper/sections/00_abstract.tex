@@ -1,19 +1,13 @@
 \begin{abstract}
-A screening model that reads a person's social-media posts one at a time must decide after every post whether the
-person is at risk and whether it has seen enough to raise an alarm. The sequential probability ratio test (SPRT)
-answers both questions by summing a log-likelihood ratio (LLR) until it crosses a bound, and a leaky
-integrate-and-fire neuron does something very similar with its membrane potential. We train a recurrent spiking
-neural network (SNN) whose leaky output neuron's potential estimates the LLR of the posts read so far (via the LSEL
-loss), and we set its alarm threshold with conformal risk control so that the expected false-alarm rate on users who
-are not at risk is at most $\alpha=0.10$. We ask whether this \emph{Spiking SPRT} raises earlier and
-better-calibrated alarms than a non-spiking sequential test (SPRT-TANDEM) and an architecture-matched non-spiking twin.
-On 818 Reddit users with timestamped, post-level suicide-risk labels (KDD 2023), and in a replication on the 500
-users of Reddit C-SSRS, the answer is no. The SNN keeps false alarms at the guaranteed level (0.108 observed vs.\
-0.089 expected, $z=0.75$), beats the default SPRT-TANDEM on the latency-weighted $\Flat$ by more than one standard
-deviation (0.299 vs.\ 0.199; C-SSRS 0.394 vs.\ 0.114) because its leak keeps the score bounded, and matches its
-non-spiking twin while replacing 196{,}736 multiply-adds per post with about 25{,}000 spike-triggered additions. It is
-not better calibrated than either comparison, it does not beat the oblivious SPRT-TANDEM, and a running-mean
-logistic regression has the highest $\Flat$ because it decides at the first post. Alarms before the onset of risk
-are about as frequent as false alarms, so no model anticipates risk before it is written about. Fifteen runs per model (5 folds $\times$ 3 seeds), eight
-ablations and an analysis of the guarantee show which parts of the design matter and why the hypothesis fails.
+A screening model that reads a user's social-media posts one at a time must decide after every post whether to raise
+an alarm. Wald's sequential probability ratio test (SPRT) sums a log-likelihood ratio (LLR) until it crosses a
+threshold, much as a leaky integrate-and-fire neuron sums its input until it fires. We train a recurrent spiking neural
+network (SNN) whose output neuron's potential estimates the LLR, and set its alarm threshold with conformal risk
+control so that the expected false-alarm rate is at most $\alpha=0.10$. On 818 Reddit users with timestamped,
+post-level suicide-risk labels (KDD~2023), replicated on 500 users of Reddit C-SSRS, this \emph{Spiking SPRT} does not
+raise earlier and better-calibrated alarms than a non-spiking sequential test (SPRT-TANDEM) and an
+architecture-matched non-spiking twin. Its false alarms stay within the guarantee and its bounded score beats the
+default SPRT-TANDEM on the latency-weighted $\Flat$ (0.299 vs.\ 0.199), but it is less well calibrated, does not beat
+the oblivious SPRT-TANDEM or its twin and, like every model, flags risk only after it is written about. Spikes cost no
+accuracy and need 7.8 times fewer operations than the twin.
 \end{abstract}

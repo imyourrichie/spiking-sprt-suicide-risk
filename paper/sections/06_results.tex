@@ -1,257 +1,82 @@
 \section{Results}\label{sec:results}
-All numbers are on held-out test users, mean $\pm$ standard deviation over runs (15 per network, 5 for B1). KDD~2023 is
-discussed first; the C-SSRS replication follows in Section~\ref{sec:res-cssrs}. Paired comparisons with every model
-are in Appendix Tables~\ref{tab:paired-kdd} and~\ref{tab:paired-cssrs}.
+All numbers are on test users (Table~\ref{tab:main}). Paired tests with every model are in
+Appendix~\ref{app:paired}, and further figures and tables in Appendix~\ref{app:results}.
 
 \begin{table*}[t]
   \centering
-  \caption{Main results on test users (mean $\pm$ SD over runs; networks 15 runs, B1 5 runs). $\Flat$: latency-weighted
-  $F_1$~\eqref{eq:flat}; FAR: share of not-at-risk users ever flagged, at a guaranteed expected level $\alpha=0.10$;
-  posts to alarm: median post of correct alarms; AUROC@$k$: ranking after $k$ posts; ECE ($\tau$): calibration error
-  of the temperature-scaled probability at the decision point. A1 and A8 are ablations of the SNN (Section~\ref{sec:ablations});
-  A8 needs timestamps and is run on KDD~2023 only.}
+  \caption{Main results on test users (mean $\pm$ SD over runs: 15 per network, 5 for B1). $\Flat$: latency-weighted
+  $F_1$~\eqref{eq:flat}; FAR: share of not-at-risk users ever flagged (guaranteed expected level $\alpha=0.10$); posts to
+  alarm: median post of correct alarms; AUROC@1: after the first post; ECE: calibration error at the decision point,
+  raw and temperature-scaled ($\tau$). A1: the SNN with sigmoid units; B2-obl: SPRT-TANDEM, oblivious formula.}
   \label{tab:main}
   \begin{adjustbox}{max width=\textwidth}
-  \input{tables/main}
+  \input{tables/main_compact}
   \end{adjustbox}
 \end{table*}
-
-\subsection{Main comparison and the hypothesis test}\label{sec:res-main}
-\paragraph{The SNN works as a learned sequential test.} On KDD~2023 (Table~\ref{tab:main}) the SNN reaches
-$\Flat=0.299\pm0.096$ with precision 0.866 and recall 0.326 at a false-alarm rate of 0.108, and its correct alarms come
-after a median of 5.2 posts. Its ranking of users improves as posts arrive, which is what an evidence accumulator
-should do: AUROC is 0.567 after one post, 0.638 after three, 0.653 after five and 0.692 after all posts. Alarms are
-mostly correct, but at this strict false-alarm level two thirds of at-risk users are never flagged (miss rate 0.674).
-
-\paragraph{All models rank users about equally well; they differ in when they decide.} AUROC after all posts lies
-between 0.674 and 0.710 for every model, within about one across-run SD (0.05) of each other. What separates the
-models is the timing of their alarms: a median of 1.1 posts for B1, 4.5 for B3, 5.2 for the SNN and B2-obl, and 8.5 for
-B2. The $\Flat$ ranking follows timing more than ranking quality: B1 0.374 $>$ B2-obl 0.328 $>$ B3 0.320 $>$ SNN 0.299
-$>$ A8 0.276 $>$ A1 0.272 $>$ B2 0.199. B2 has the highest AUROC (0.710) and the second-highest $F_1$ (0.483), yet the
-lowest $\Flat$, because its alarms come late; B1 has the lowest $F_1$ (0.377) and the highest $\Flat$, because its alarms
-come at the first post. Section~\ref{sec:res-earliness} explains both.
 
 \begin{table}[t]
   \centering
-  \caption{The proposal's hypothesis rule. The rule is met against a model if the SNN's mean advantage exceeds one
-  across-run SD (the larger of the two models') on $\Flat$ and on raw ECE. $^\star$: rule targets (B2, in both
-  versions, and the non-spiking twin A1). The hypothesis needs the rule met against all targets; it is met against
-  none.}
+  \caption{The pre-registered hypothesis rule: the SNN's mean advantage against each rule target, next to the larger of
+  the two models' across-run SDs (bold: advantage larger than one SD). The rule needs both columns in bold against
+  every target; it is met against none.}
   \label{tab:rule}
   \begin{adjustbox}{max width=\linewidth}
-  \input{tables/rule}
+  \input{tables/rule_compact}
   \end{adjustbox}
 \end{table}
 
-\begin{figure*}[t]
+\paragraph{The hypothesis is not supported.}\label{sec:res-main} On KDD~2023 the SNN beats default B2 on $\Flat$ by more
+than one SD (by 0.101, SD 0.096; $p=0.003$ over runs) but is worse calibrated (raw ECE 0.153 vs.\ 0.114); it loses to
+B2-obl on both criteria and differs from A1 by far less than one SD (Table~\ref{tab:rule}). C-SSRS gives the same
+verdict.
+
+\paragraph{All models rank users alike; they differ in when they decide.}\label{sec:res-earliness} AUROC after all
+posts lies between 0.674 and 0.710 for every model on KDD~2023 (0.748--0.775 on C-SSRS); the SNN's improves as posts
+arrive (0.567 after one post, 0.692 after all), as an accumulator's should. What separates the models is timing:
+correct alarms come after a median of 1.1 posts for B1, 5.2 for the SNN and B2-obl, and 8.5 for B2. Because the latency
+penalty is zero at the first post, B1 has the highest $\Flat$ (0.374) with the lowest $F_1$ (0.377), while the SNN loses
+a third of its $F_1$ to latency. B1 catches users with short timelines but misses most of those with long ones (Appendix
+Figure~\ref{fig:recall}).
+
+\begin{figure}[t]
   \centering
-  \includegraphics[width=0.8\textwidth]{figures/kdd2023_hypothesis_test.pdf}
-  \caption{The hypothesis test on KDD~2023. Left: $\Flat$ advantage of the SNN over each model; right: raw-ECE
-  advantage (positive values favour the SNN in both panels). Diamonds: mean over runs; dots: fold means; bars: one
-  across-run SD. The rule is met against a model only if its diamond lies right of its bar in both panels. The SNN
-  clears the bar only against default B2 on $\Flat$, and is less well calibrated than every rule target.}
-  \label{fig:hypothesis}
-\end{figure*}
-
-\paragraph{The hypothesis is not supported.} Table~\ref{tab:rule} and Figure~\ref{fig:hypothesis} apply the
-pre-registered rule. Against the default SPRT-TANDEM the SNN wins on $\Flat$ by more than one SD (0.101 vs.\ 0.096;
-better in all 5 folds, $p=0.003$ over the 15 paired runs, $p=0.062$ over folds), but its raw ECE is worse (0.153 vs.\
-0.114, $p=0.005$). Against the oblivious SPRT-TANDEM it loses on both ($\Flat$ $-0.028$, ECE $-0.056$), and against its
-non-spiking twin both differences are far below one SD ($\Flat$ $+0.027$ vs.\ SD 0.096; ECE $-0.005$). The rule needs
-both criteria against both B2 and A1, so it fails; it fails the same way on C-SSRS (Section~\ref{sec:res-cssrs}).
-
-\subsection{Earliness: in posts, and relative to the onset of risk}\label{sec:res-earliness}
-\paragraph{$\Flat$ rewards deciding at the first post.} The latency penalty~\eqref{eq:flat} is zero for an alarm at
-post 1 and about 0.35 at post 5, so the SNN's median alarm at 5.2 posts costs roughly a third of its $F_1$
-($0.463\to0.299$), while B1's alarms at post 1.1 cost almost nothing ($0.377\to0.374$). B1 decides early because of how a
-running mean behaves: the mean of $k$ post vectors has a variance that shrinks like $1/k$, so B1's score is most extreme
-after the first posts and then settles toward the user's average. Its peak score, and with it the decision, therefore
-comes early or not at all. The sequential models' scores start small and grow~\eqref{eq:moments}. Figure~\ref{fig:recall}
-shows the consequence: B1 flags 37\% of at-risk users who wrote 2--3 posts (sequential models 11--19\%), but only 20\%
-of those who wrote 11 or more, where the sequential models flag 42--53\% (SNN 45\%). The same holds for B1's false
-alarms, which are lowest on long timelines (Table~\ref{tab:far-groups}).
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.8\textwidth]{figures/kdd2023_recall_by_history.pdf}
-  \caption{Share of at-risk test users flagged on KDD~2023, by how many posts they wrote (networks: mean of 3 seeds;
-  users pooled over the 5 test folds). B1 catches more users with short timelines because it decides at once; the
-  sequential models catch more users with long timelines because their evidence keeps growing. No at-risk test user
-  has a single post.}
-  \label{fig:recall}
-\end{figure*}
-
-\begin{table*}[t]
-  \centering
-  \caption{Earliness relative to the onset of risk on KDD~2023 (the user's first at-risk post). $\Flat$ (onset) counts
-  the delay from the onset; \emph{flagged by onset}: at-risk users flagged at or before their onset post;
-  \emph{flagged before onset}: among at-risk users whose first post is not at risk, those flagged strictly before the
-  onset; \emph{correct alarms by onset}: share of correct alarms at or before the onset; lead: onset minus alarm, in
-  posts and days ($<0$: after the onset); days to alarm: from the user's first post. Compare \emph{flagged before onset}
-  with the FAR in Table~\ref{tab:main}.}
-  \label{tab:onset}
-  \begin{adjustbox}{max width=\textwidth}
-  \input{tables/onset}
-  \end{adjustbox}
-\end{table*}
-
-\paragraph{Alarms follow the onset of risk; they do not anticipate it.} Post-level labels let us ask whether ``early''
-means \emph{before risk is written about}. Table~\ref{tab:onset} says no. The SNN flags 6.9\% of at-risk users at or
-before their onset post, and among users whose first post is not yet at risk it flags 5.1\% strictly before the onset,
-which is below its false-alarm rate on users never at risk (0.108). Its correct alarms come a median of 2.3 posts (58
-days) after the onset and 143 days after the user's first post. Every model is in the same position: the share flagged
-before the onset is never clearly above the model's FAR (largest: B1, 0.089 vs.\ 0.069, within one SD). B1's high
-``flagged by onset'' (0.201) and its lead of 0 come from its first-post decisions, which coincide with the onset for
-the 33\% of at-risk users whose first post is already at risk. The best onset-relative score belongs to B2-obl
-($\Flat$ (onset) 0.442 vs.\ 0.368 for the SNN; $p=0.010$ over runs, SNN better in 1 of 5 folds), whose alarms trail the
-onset by only 1.7 posts.
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.8\textwidth]{figures/kdd2023_onset_curve.pdf}
-  \caption{Mean temperature-scaled risk $\hat p^{\,\tau}_k$ at posts relative to the onset of risk (KDD~2023, at-risk
-  test users; dashed lines: mean over all posts of users never at risk). Before the onset every model sits at the level
-  of users never at risk. At the onset the window-based B2-obl and the running mean B1 jump; the SNN rises gradually
-  over the following posts, as an accumulator with leak $\gamma=0.9$ does.}
-  \label{fig:onset}
-\end{figure*}
-
-\paragraph{How the scores respond to the onset.} Figure~\ref{fig:onset} (numbers in Appendix
-Table~\ref{tab:onsetcurve}) averages the predicted risk around the onset. Three posts before it, the SNN's risk (0.663)
-equals its mean over users who are never at risk (0.657): there is no anticipatory signal. It then rises to 0.692 at the
-onset and 0.734 three posts later. B1 jumps from 0.641 to 0.726 at the onset and then declines, and B2-obl jumps to 0.719
-and keeps rising to 0.752. The difference is the accumulator: the SNN's per-post evidence $e_k$ does respond to the
-onset post (it predicts the post's own label with AUROC 0.737, against 0.654 for the accumulated $V_k$; Appendix
-Table~\ref{tab:postlevel}), but $V_k$ mixes it with the evidence of earlier, risk-free posts and crosses the threshold
-only after several at-risk posts. Accumulation helps against noise and costs reaction time.
-
-\subsection{Bounded and unbounded evidence}\label{sec:res-growth}
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.8\textwidth]{figures/kdd2023_score_growth.pdf}
-  \caption{Median score size $|V_k|$ after $k$ posts on KDD~2023 (test users still posting at post $k$; few users reach
-  30 posts, so the right end is noisy). Default B2 adds the evidence of every window and never forgets, so its score
-  keeps growing; the SNN's leak and the oblivious B2 keep it bounded. On C-SSRS, with timelines of up to 292 posts, the
-  same gap is larger (Appendix Figure~\ref{fig:cssrs-growth}).}
+  \includegraphics[width=\linewidth]{figures/kdd2023_score_growth_col.pdf}
+  \caption{Median score size $|V_k|$ after $k$ posts on KDD~2023 (test users still posting at post $k$; the right end
+  is noisy). Default B2 never forgets, so its score keeps growing; the SNN's leak and the oblivious B2 keep it bounded.}
   \label{fig:growth}
-\end{figure*}
+\end{figure}
 
-Why does default B2, with the best ranking, have the worst $\Flat$? Its TANDEM formula~\eqref{eq:tandem} adds the
-evidence of every window and never discounts old evidence, so its score is a random walk whose spread grows with the
-number of posts~\eqref{eq:moments}. Figure~\ref{fig:growth} shows this: its median $|V_k|$ grows to 2.7 by post 20 (7.5 by post 30,
-where few users remain), while the SNN's grows slowly (1.8 by post 20) and the oblivious B2's stays near 0.5--1. The conformal threshold is set by the
-peak scores of calibration users, and with an unbounded score the peaks of long timelines are high. Short timelines
-rarely reach the resulting threshold, so B2 alarms late (8.5 posts) and its false alarms concentrate on long timelines
-(FAR 0.025 for 1--3 posts, 0.050 for 4--10, 0.319 for 11 or more; Table~\ref{tab:far-groups}), while its average FAR
-(0.103) still meets the guarantee. On C-SSRS, whose timelines reach 292 posts, the effect is larger: B2's correct alarms
-come after 13.5 posts and its $\Flat$ is 0.114. Removing the SNN's leak reproduces the effect inside our own model
-(ablation A4, Section~\ref{sec:ablations}). The SNN's $\Flat$ advantage over B2 is therefore an advantage of a bounded
-score, which the oblivious B2 shares.
+\paragraph{Bounded and unbounded evidence.}\label{sec:res-growth} Default B2 ranks best (AUROC 0.710) yet has the lowest
+$\Flat$ (0.199). Its score spreads like a random walk: median $|V_k|$ reaches 2.7 by post 20, against 1.8 for the SNN
+and 0.5--1 for B2-obl (Figure~\ref{fig:growth}). The conformal threshold is set by the calibration users' peaks, which
+long timelines push up; short timelines then reach it late, and B2's false alarms concentrate on long timelines (FAR
+0.025 for 1--3 posts, 0.319 for 11 or more). On C-SSRS, with up to 292 posts, B2's $\Flat$ falls to 0.114. Removing the
+SNN's leak reproduces the effect (A4). The SNN's advantage over B2 is that of a bounded score, which B2-obl shares.
 
-\subsection{False alarms and the guarantee}\label{sec:res-far}
-\begin{table*}[t]
-  \centering
-  \caption{False alarms by group and the miss rate (mean $\pm$ SD over runs). On KDD~2023 every user who is not at
-  risk is labelled Indicator, so the Supportive column is empty. Timeline-length groups differ between the datasets
-  because KDD~2023 timelines have at most 30 posts.}
-  \label{tab:far-groups}
-  \begin{adjustbox}{max width=\textwidth}
-  \input{tables/far_groups}
-  \end{adjustbox}
-\end{table*}
+\paragraph{The false-alarm guarantee holds.}\label{sec:res-far} The conformal rule predicts an expected FAR of 0.089 on
+KDD~2023 with a per-run SD of 0.057. The SNN's FAR is $0.108\pm0.069$ ($z=0.75$, well below 1.645), and all 13 models
+are consistent with the guarantee on both datasets (Appendix Table~\ref{tab:far}). The guarantee is marginal over
+users, though: the SNN falsely flags users with 11 or more posts 3.5 times as often as users with 1--3 (0.159 vs.\
+0.045; Appendix Table~\ref{tab:far-groups}).
 
-\paragraph{The guarantee holds on average, as predicted.} The conformal rule predicts an expected FAR of 0.089 on
-KDD~2023 ($n_0=44$) with a per-run SD of 0.057 and 37\% of runs above $\alpha$~\eqref{eq:betabinom}. The SNN's FAR is
-0.108 $\pm$ 0.069, with 53\% of runs above $\alpha$; the standardised difference over fold means is $z=0.75$, well
-below the 1.645 that would indicate a violation. All 13 models are consistent with the guarantee on both datasets
-(Appendix Table~\ref{tab:far}; largest $z$ 0.75). A mean FAR slightly above $\alpha$ is therefore not evidence against
-the guarantee, which bounds an expectation over calibration sets; single SNN runs ranged from 0.018 to 0.236.
+\paragraph{Calibration and training.}\label{sec:res-calibration}\label{sec:res-training} The SNN's raw probabilities are
+over-confident (raw ECE 0.153, against 0.114 for B2, 0.096 for B2-obl and 0.068 for B1): its fitted temperature,
+$\tau=2.37$, says its scores are 2.4 times too large to be LLRs; temperature scaling brings its ECE to 0.094, level
+with B2-obl. The cause is in training: early stopping selects epoch 1 or 2 in every run; afterwards the training loss
+keeps falling as $|V|$ grows, which LSEL does not penalise, while the validation loss rises more than tenfold (Appendix
+Figure~\ref{fig:training}). The learnable leaks never move from 0.9.
 
-\paragraph{False alarms concentrate on long timelines.} For every sequential model the FAR grows with timeline length
-(Table~\ref{tab:far-groups}): for the SNN on KDD~2023, 0.045 for 1--3 posts, 0.119 for 4--10 and 0.159 for 11 or more;
-on C-SSRS, 0.009, 0.086 and 0.143. A longer timeline gives the score more chances to cross the threshold. The guarantee
-averages over lengths and is not violated, but a user with a long history is about 3.5 times as likely to be
-falsely flagged as a user with a short one. On C-SSRS the Indicator users, who discuss risk without current ideation, are falsely
-flagged five times as often as Supportive users (0.128 vs.\ 0.025).
+\paragraph{No model anticipates risk.} The SNN's correct alarms come a median of 2.3 posts (58 days) after the onset.
+Of at-risk users whose first post is not yet at risk, it flags 5.1\% before the onset, less than its FAR, and no
+model does clearly better than its FAR (Appendix Table~\ref{tab:onset}).
 
-\subsection{Calibration}\label{sec:res-calibration}
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.8\textwidth]{figures/kdd2023_reliability.pdf}
-  \caption{Reliability of the risk probability at the decision point on KDD~2023, pooled over runs. Left: raw
-  $\hat p=\sigma(V+\log\frac{\rho}{1-\rho})$; right: temperature-scaled. Points on the diagonal are perfectly
-  calibrated. The SNN's raw probabilities are over-confident at both ends; temperature scaling repairs most of this.}
-  \label{fig:reliability}
-\end{figure*}
+\paragraph{Spikes and cost.}\label{sec:res-cost} Per time step 17.0\% of layer-1 and 4.4\% of layer-2 neurons fire, so
+the SNN performs 25{,}130 additions per post where A1 performs 196{,}736 multiply-adds, 7.8 times fewer (7.3 on C-SSRS),
+at no loss of accuracy. The frozen encoder (about $10^{10}$ multiply-adds per post) still dominates the total, and
+operation counts are a proxy for energy (Appendix Table~\ref{tab:cost}).
 
-The SNN's raw probabilities are over-confident (Figure~\ref{fig:reliability}): users given a raw risk near 0.05 are at
-risk about 60\% of the time, and the raw ECE is 0.153, against 0.114 for B2, 0.096 for B2-obl and 0.068 for B1. The
-fitted temperature, $\tau=2.37\pm0.85$, says the scores are on average about 2.4 times too large to be log-likelihood
-ratios. Temperature scaling, fitted on validation users, brings the ECE to 0.094, level with B2 (0.098) and B2-obl
-(0.093) (Appendix Table~\ref{tab:calibration}). B1's temperature is close to 1 (0.90): the regularised linear model is
-calibrated as trained. The over-confidence has a clear cause in training (Section~\ref{sec:res-training}).
-
-\subsection{Spiking activity and cost}\label{sec:res-cost}
-\begin{table*}[t]
-  \centering
-  \caption{Spiking activity, cost and learned leaks (mean $\pm$ SD over runs). Firing: spikes per neuron per time step
-  (for A1, the mean sigmoid activation). SynOps: measured spike-triggered additions per post beyond the input layer;
-  dense-equivalent MACs: the multiply-adds the same parts need with real-valued units~\eqref{eq:macs}, which A1
-  actually computes. The input layer adds 98{,}304 dense multiply-adds per post for every model. Half-life of $\gamma$
-  in posts (A8: in units of $\Delta_0=13$ days) and in days.}
-  \label{tab:cost}
-  \begin{adjustbox}{max width=\textwidth}
-  \input{tables/cost}
-  \end{adjustbox}
-\end{table*}
-
-Spikes are sparse (Table~\ref{tab:cost}): on KDD~2023, 17.0\% of layer-1 and 4.4\% of layer-2 neurons fire per step,
-and no layer falls silent. The SNN performs 25{,}130 spike-triggered additions per post where its non-spiking twin
-performs 196{,}736 multiply-adds, 7.8 times fewer (7.3 times on C-SSRS); the factor matches the estimate $3/(2r_1+r_2)$
-of Section~\ref{sec:ops}. Since A1 is not more accurate than the SNN (Section~\ref{sec:ablations}), spiking costs nothing
-in accuracy here and reduces the arithmetic of the recurrent part. Two caveats bound this claim. The saving applies to
-the sequential model only: the dense input layer (98{,}304 multiply-adds per post) and especially the frozen encoder
-(about $10^{10}$) dominate the end-to-end cost. And operation counts are a proxy; on the CPU we used, the SNN is not
-faster than A1. Finally, the leaks did not learn: after training $\bar\beta=0.900$ in both layers and $\gamma=0.898$, their
-initial values, so the half-life of 6.5 posts is in effect a fixed setting, not a learned time constant.
-
-\subsection{Training behaviour}\label{sec:res-training}
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.8\textwidth]{figures/kdd2023_training_curves.pdf}
-  \caption{Training and validation loss of the SNN and its non-spiking twin on KDD~2023 (log scale; median over runs,
-  band: interquartile range). The dotted line is the loss of predicting $V=0$ for everyone,
-  $(1+\eta)\ln2=0.762$. Early stopping selects epoch 1 or 2 in every run; afterwards the training loss keeps falling
-  while the validation loss rises more than tenfold.}
-  \label{fig:training}
-\end{figure*}
-
-Early stopping selects epoch 1 or 2 in all 15 SNN runs on KDD~2023 (mean 1.2; Appendix Table~\ref{tab:training}). At
-that point the validation loss is only slightly below 0.762, the loss of predicting $V=0$ for everyone
-(Figure~\ref{fig:training}). From then on the training loss falls toward 0.1 while the validation loss rises above 10:
-the network separates its 393 training users by making $|V|$ large on them, which LSEL does not penalise (its gradient
-vanishes on confidently correct examples; Section~\ref{sec:lsel}), and these large scores do not transfer. The selected
-models have therefore seen the training users only once or twice (25 updates per epoch), which explains both the over-confidence ($\tau\approx2.4$) and
-the leaks that never move. The non-spiking twin behaves the same way, more slowly. B2, trained with a ten times smaller
-learning rate, stops at epoch 14.7 on average. On C-SSRS we tried about 20 alternative training settings on validation
-users only; a lower learning rate with input dropout put the scores on the right scale ($\tau$ 2.6 $\to$ 1.3) but
-detected worse on test ($\Flat$ 0.328 vs.\ 0.394), so the proposal's settings were kept.
-
-\subsection{Replication on Reddit C-SSRS}\label{sec:res-cssrs}
-On C-SSRS (Table~\ref{tab:main}, lower block; figures in Appendix~\ref{app:cssrs}) the SNN reaches
-$\Flat=0.394\pm0.160$, AUROC 0.766 and FAR 0.074, with correct alarms after 5.0 posts. The overall picture is the same as
-on KDD~2023. All models rank users similarly (AUROC 0.748--0.775). B1 has the highest $\Flat$ (0.575, better than the SNN
-in all 5 folds) because it decides at the first post: it flags 40\% of the 30 at-risk users with a single post, the
-sequential models at most 4\%. Default B2 suffers most from its unbounded score ($\Flat$ 0.114; its median score size
-reaches 6.4 by post 80, the SNN's stays near 2.4). B2-obl is the best calibrated model (raw ECE 0.107 vs.\ 0.168 for the
-SNN, worse in all 5 folds). The hypothesis rule fails again: against B2 the SNN wins on $\Flat$ by more than one SD
-(0.280 vs.\ 0.160) but not on ECE ($-0.026$); against A1 the $\Flat$ gain (0.054, better in 4 of 5 folds, $p=0.095$) is a
-third of the SD.
-
-Two results differ between the datasets. Training after every post helps on C-SSRS (SNN vs.\ B3: $\Flat$ $+0.054$ in
-all 5 folds, AUROC after one post $+0.028$, $p=0.004$ over runs) but not on KDD~2023 ($\Flat$ $-0.021$, SNN better in 1
-of 5 folds, $p=0.169$), where B3 also alarms slightly earlier (4.5 vs.\ 5.2 posts) at a lower FAR. We have two
-untested explanations: KDD timelines are short (at most 30 posts), so a loss on the last post already sees every post;
-and for at-risk users the per-post loss asks for high scores on the prefixes before the onset (median onset at post 3),
-which carry little evidence (assumption (b) of Section~\ref{sec:lsel}). And the model's depth and time steps matter
-more on C-SSRS (Section~\ref{sec:ablations}).
+\paragraph{Replication on C-SSRS.}\label{sec:res-cssrs} The pattern repeats: B1 has the highest $\Flat$ (0.575) because
+it flags 40\% of the 30 at-risk users who wrote one post (sequential models at most 4\%); default B2 suffers most from its unbounded score; and the rule
+fails again (against B2 the ECE advantage is negative; against A1 the $\Flat$ advantage, 0.054, is a third of the SD).
+One result differs: training after every post helps on C-SSRS (SNN vs.\ B3: $\Flat$ $+0.054$, better in all 5 folds)
+but not on KDD~2023 ($-0.021$). Appendix~\ref{app:cssrs} repeats the figures for C-SSRS.

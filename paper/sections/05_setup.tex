@@ -1,155 +1,41 @@
 \section{Experimental setup}\label{sec:setup}
+\paragraph{Models.}\label{sec:models} All models share the post vectors, splits, alarm rule~\eqref{eq:alarm},
+conformal threshold~\eqref{eq:crc}, probability mapping~\eqref{eq:prob} (each with its own $\tau$) and evaluation
+code; only the score differs. \textbf{SNN}: Section~\ref{sec:method}, about 148{,}000 parameters. \textbf{A1}: the SNN
+with sigmoid units instead of spikes, the architecture-matched non-spiking twin. \textbf{B1}: logistic regression on the
+running mean of the post vectors, trained on every prefix with the same class-balanced loss; its L2 strength is chosen
+per fold on validation users from nine values in $[10^{-4},1]$. \textbf{B2}: SPRT-TANDEM, the authors' code at commit
+\texttt{b97a011} \citep{sprttandemcode} with their default settings (an LSTM of width 64 over windows of $N+1=6$ posts,
+their losses, AdamW with learning rate $10^{-4}$), adapted to timelines of different lengths with masking, class
+weights and our one-sided alarm, and not tuned. Its TANDEM formula adds the evidence of every window and never
+forgets; \textbf{B2-obl}, the oblivious variant \citep{miyagawa2021lsel}, keeps only the latest window.
+\textbf{B3}: the SNN trained with cross-entropy on the last post only. Details: Appendix~\ref{app:setup}.
 
-\subsection{Compared models}\label{sec:models}
-Every model below uses the same cached post vectors, the same z-scoring, the same splits, the same alarm
-rule~\eqref{eq:alarm} with the conformal threshold~\eqref{eq:crc}, the same probability mapping~\eqref{eq:prob} with
-its own temperature, and the same evaluation code; only the score $V_k$ changes. The baselines share the SNN's
-evaluation code verbatim, and we checked that their copy reproduces all 600 metric values of the 15 SNN runs (largest
-difference $2\times10^{-9}$).
+\paragraph{Training, seeds and hardware.} SNN, A1 and B3 use Adam with learning rate $10^{-3}$, batches of 16 users, at
+most 100 epochs with early stopping on the validation loss (patience 10), gradient clipping at norm 1, no dropout, and
+training on each timeline's first 100 posts (evaluation on all posts); $L=2$, $h=128$, $T=4$, $\vartheta=1$, $\eta=0.1$,
+$\alpha=0.10$, all fixed in the proposal (Table~\ref{tab:hparams}). Each network runs 5 folds $\times$ 3 seeds (0, 1,
+2), 15 runs; B1 is deterministic (5 runs). Seeds for Python, NumPy and PyTorch are set and saved with each run.
+Everything ran on a CPU (Apple M3, 8 cores, 16\,GB; PyTorch 2.14.0, Python 3.13): after the posts are encoded once, a
+training run takes 1--8 seconds and all models of one dataset about 30 minutes. Code, configurations and per-run
+results: \url{https://github.com/imyourrichie/spiking-sprt-suicide-risk}.
 
-\paragraph{SNN (ours).} The Spiking SPRT of Section~\ref{sec:method} with the settings fixed in the proposal
-(Table~\ref{tab:hparams}); about 148{,}000 trainable parameters.
-
-\paragraph{B1: logistic regression on the running mean.} After post $k$, B1 averages the post vectors read so far and
-scores the average linearly, $s_k=\beta^\top\bar x_k+b$ with $\bar x_k=\frac1k\sum_{j\le k}x_j$. It is trained on every
-prefix of every fit user with weight $w_{y_i}/K_i$, which makes its loss exactly the class-balanced
-LSEL~\eqref{eq:lsel} applied to $s_k$: B1 and the SNN estimate the same LLR and differ only in the model. The inverse L2
-strength $C$ is chosen per fold from $\{10^{-4},3\cdot10^{-4},\dots,1\}$ (nine values) by the validation LSEL. B1 has
-no random initialisation, so it has one run per fold.
-
-\paragraph{B2: SPRT-TANDEM (primary baseline).} The authors' code \citep{sprttandemcode} at commit \texttt{b97a011}:
-their LSTM, activation functions, window slicing, TANDEM formula and losses are copied verbatim (MIT License) and used
-with their default settings: Markov order $N=5$ (windows of 6 posts), LSTM width 64, B2Bsqrt output activation,
-trainable positional encoding, multiplet cross-entropy and LSEL losses with weights 0.6 and 0.3, AdamW with learning
-rate $10^{-4}$. The LSTM gives class log-odds $\ell(\cdot)$ after each post of each window, and the TANDEM formula
-combines them into an LLR estimate:
-\begin{equation}\label{eq:tandem}
-  \hat\lambda_t=\sum_{j=1}^{t-N}\ell(x_{j:j+N})-\sum_{j=2}^{t-N}\ell(x_{j:j+N-1})\quad(t>N+1),
-\end{equation}
-and $\hat\lambda_t=\ell(x_{1:t})$ for $t\le N+1$. The first sum adds the evidence of every full window, the second
-removes the overlaps that were counted twice; the formula is exact if each post depends only on the previous $N$
-posts. The \emph{oblivious} variant \citep{miyagawa2021lsel} keeps only the latest window,
-$\hat\lambda_t=\ell(x_{t-N:t})$. We report both: \textbf{B2} (TANDEM formula, the authors' default) and \textbf{B2-obl}
-(oblivious). Three adaptations were necessary: zero-padding with masking for timelines of 1 to 292 posts (exact, since
-the model only looks backwards; checked), the SNN's class weights in both losses (their data are balanced, ours are not;
-without weights and with equal lengths our losses equal theirs exactly), and our one-sided alarm and threshold instead
-of their two-sided thresholds. B2 is trained with the SNN's protocol (batches of 16 users, early stopping) rather than
-the authors' batch size of 150, which would give two updates per epoch here. It was not tuned.
-
-\paragraph{B3: the same SNN, trained after the last post only.} Identical network and settings, trained with the
-class-balanced cross-entropy on the score after each user's last post, $\ell(V_{i,K_i};y_i)$, on full timelines. It
-isolates the effect of training the score after every post.
-
-\begin{table}[t]
-  \centering
-  \caption{Settings of the SNN (from the runs' saved configurations). All were fixed in the proposal before any test
-  run and are identical on both datasets, except the latency-penalty slope $p$, which follows the same rule on each.}
-  \label{tab:hparams}
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\columnwidth}>{\raggedright\arraybackslash}p{0.53\columnwidth}@{}}
-    \toprule
-    Setting & Value \\
-    \midrule
-    Encoder (frozen) & \texttt{mental/mental-roberta-base}, mean pooling \\
-    LIF layers $L$, neurons per layer $h$ & 2, 128 \\
-    Time steps per post $T$ & 4 \\
-    Threshold $\vartheta$, reset & 1, soft (subtract $\vartheta$) \\
-    Leaks $\beta_\ell$, $\gamma$ & learnable, initialised at 0.9 \\
-    Surrogate gradient & arctan, $1/(1+\pi^2z^2)$ \\
-    Per-post loss weight $\eta$ & 0.1 \\
-    Optimiser & Adam, learning rate $10^{-3}$, no dropout \\
-    Batch & 16 users \\
-    Epochs & $\le100$, early stopping on validation loss \\
-    Early-stopping patience & 10 epochs \\
-    Gradient clipping (norm) & 1.0 \\
-    Training crop & first 100 posts (evaluation: all posts) \\
-    False-alarm level $\alpha$ & 0.10 \\
-    Latency penalty $p$ & $\ln3/6=0.183$ (KDD), $\ln3/7=0.157$ (C-SSRS) \\
-    Folds $\times$ seeds & $5\times3$ (seeds 0, 1, 2) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{Ablations}\label{sec:ablation-list}
-Each ablation changes one thing in the SNN, with the same data, folds, seeds, training settings and threshold rule.
-\begin{itemize}
-  \item \textbf{A1, non-spiking twin}: the step $\Theta$ in~\eqref{eq:lif} is replaced by a sigmoid, so units send real
-    values in $(0,1)$; everything else, including the soft reset and the read-out, is unchanged. It isolates spiking.
-  \item \textbf{A2, depth and recurrence}: one LIF layer instead of two; or $R_\ell=0$ in both layers.
-  \item \textbf{A3, time steps per post}: $T=1$ or $T=8$ instead of 4.
-  \item \textbf{A4, no forgetting}: $\gamma$ fixed at 1, so $V_k$ is a plain cumulative sum.
-  \item \textbf{A5, read-out}: not a separate model; the raw and temperature-scaled probabilities~\eqref{eq:prob} are
-    reported for every run. The proposal's third read-out, an output firing rate, is not implemented: the output neuron
-    is non-spiking by design, because the alarm rule needs the accumulated potential.
-  \item \textbf{A6, encoder}: \texttt{roberta-base} \citep{liu2019roberta}, which was not further pre-trained on
-    mental-health Reddit, instead of MentalRoBERTa.
-  \item \textbf{A7, post order}: every trained model also reads the calibration and test timelines reversed and
-    shuffled, with $\thetahat$ recomputed the same way; no retraining.
-  \item \textbf{A8, time-aware leak} (KDD~2023 only, which has timestamps): the output leak of~\eqref{eq:a8}.
-\end{itemize}
-Before training, every variant runs a \emph{synthetic check}: on 600 synthetic users with 10 posts of 16-dimensional
-Gaussian vectors, where at-risk users have one coordinate shifted by 0.5, the model must learn to accumulate evidence
-(AUROC after 10 posts at least 0.10 above the AUROC after one post and above 0.75, with $V$ drifting up for at-risk
-users and down for the others; the ideal AUROCs are 0.64 and 0.87). The main model must pass; an ablation's miss is
-recorded and reported.
-
-\subsection{Metrics}\label{sec:metrics}
-\paragraph{Early detection.} Precision, recall and $F_1$ are computed from the users flagged at any post. The primary
-metric is the latency-weighted $F_1$ of eRisk \citep{parapar2021erisk},
+\paragraph{Metrics.}\label{sec:metrics} The primary metric is eRisk's latency-weighted $F_1$ \citep{parapar2021erisk},
 \begin{equation}\label{eq:flat}
   \begin{gathered}
     \Flat=F_1\Bigl(1-\operatorname*{median}_{u\in\mathrm{TP}}\pen(\hat k_u)\Bigr),\\
     \pen(k)=-1+\frac{2}{1+e^{-p(k-1)}},
   \end{gathered}
 \end{equation}
-where TP are the correctly flagged users and $\hat k_u$ the post of their alarm. The penalty is 0 for an alarm at the
-first post and tends to 1 for very late alarms; we choose $p=\ln3/(k_{\mathrm{med}}-1)$ so that it equals 0.5 at the
-dataset's median timeline $k_{\mathrm{med}}$ (7 posts on KDD~2023, 8 on C-SSRS), since $\pen(k_{\mathrm{med}})=\frac12$
-solves to $e^{-p(k_{\mathrm{med}}-1)}=\frac13$. We also report the median post of correct alarms (\emph{posts to
-alarm}), and on KDD~2023 the days from the first post to a correct alarm.
+where TP are the correctly flagged users, $\hat k_u$ the post of their alarm, and $p=\ln3/(k_{\mathrm{med}}-1)$, so the
+penalty is 0 at the first post and 0.5 at the median timeline length (7 posts on KDD~2023, 8 on C-SSRS). We also
+report the FAR, the median post of correct alarms (\emph{posts to alarm}), AUROC after one post and after all posts,
+and the ECE of $\hat p$ at the decision point (the alarm post, or the last post), raw and temperature-scaled. On
+KDD~2023, onset metrics measure earliness relative to each user's first at-risk post (Appendix~\ref{app:setup}).
 
-\paragraph{Earliness relative to the onset (KDD 2023).} For at-risk users with onset post $k_{\mathrm{on}}$:
-\emph{$\Flat$ (onset)} counts the delay from the onset, $\pen(\max(\hat k-k_{\mathrm{on}}+1,1))$, so an alarm at or
-before the onset is not penalised; \emph{flagged by onset} is the share of at-risk users flagged at or before their
-onset post; \emph{flagged before onset} is, among at-risk users whose first post is not yet at risk, the share flagged
-strictly before the onset (to be read against the FAR, since an early alarm can be luck); and the \emph{lead} is
-$k_{\mathrm{on}}-\hat k$ in posts and in days ($>0$: before the onset).
-
-\paragraph{Ranking, false alarms, calibration.} AUROC after $k=1,3,5$ posts (users with fewer posts keep their last
-score) and after all posts. FAR is the share of not-at-risk test users ever flagged, also by timeline length and, on
-C-SSRS, by label (Indicator, Supportive); the miss rate is $1-\text{recall}$. ECE \citep{guo2017calibration} with 10
-equal-width bins and the Brier score are computed on the probability at the \emph{decision point} (the alarm post, or
-the last post for users never flagged), raw and temperature-scaled. A post-level AUROC on KDD~2023 compares the
-per-post scores $V_k$ and $e_k$ with each post's own label.
-
-\paragraph{Activity and cost.} Firing rate per layer (spikes per neuron per step), SynOps and dense-equivalent
-multiply-adds per post (Section~\ref{sec:ops}), the learned leaks and the half-life of $\gamma$.
-
-\subsection{Protocol and statistics}\label{sec:protocol}
-Every network is trained for 5 folds $\times$ 3 seeds $=15$ runs; B1 is deterministic and has 5 runs. We report
-mean $\pm$ standard deviation over runs. Paired comparisons use the exact two-sided Wilcoxon signed-rank test, both
-over the 15 runs paired by fold and seed and over the 5 fold means; we compute it exactly over all sign patterns,
-including ties. Runs of the same fold share their test users, so the 15-run $p$-values overstate certainty, while the
-fold-level test is conservative: with 5 pairs the smallest two-sided $p$ is $2/2^5=0.0625$. We therefore also report in
-how many of the 5 folds a model is better. The proposal's \textbf{hypothesis rule} is met against a model if the SNN's
-mean advantage exceeds one across-run standard deviation (the larger of the two models') on $\Flat$ \emph{and} on raw
-ECE; the hypothesis requires this against both B2 and A1. Because B2 has two versions, we apply the rule to both.
-
-\paragraph{Use of the test set.} On KDD~2023 every model was evaluated once on the test users, with its configuration
-fixed in advance (the configuration was frozen on 2026-11-10, before the dataset was added). On C-SSRS two choices
-were made after seeing test results, and we report both outcomes: we kept the proposal's training settings rather
-than a regularised preset that fixed the score scale on validation users but detected worse on test, and B2-obl was
-run after B2 had performed poorly on test (it was chosen on validation users, where it predicted its test result
-well). Every test evaluation is logged in the repository.
-
-\subsection{Implementation and hardware}\label{sec:hardware}
-PyTorch 2.14.0 and Python 3.13 on an Apple M3 laptop (8-core CPU, 16\,GB memory), CPU only: the SNN is a long chain of
-small operations and ran about nine times slower on the laptop's GPU. Encoding all posts with the frozen encoder takes
-a few minutes once; a training run then takes 1--8 seconds (Table~\ref{tab:training}), and the full protocol of all
-models on one dataset about 30 minutes. Seeds are set for Python, NumPy and PyTorch and saved with every run, together
-with its configuration, code version, per-user and per-post test predictions and checkpoints. Re-running a
-configuration in the same environment reproduces its numbers; across PyTorch versions (2.6 vs.\ 2.14) results differed
-by up to about 0.01 in $\Flat$, AUROC and ECE. One command (\texttt{scripts/run\_all.sh}) runs every model and rebuilds
-all tables and figures of this paper from the saved runs, and a smoke test runs the whole pipeline on synthetic data in
-about one minute.
+\paragraph{Statistics and use of the test set.}\label{sec:protocol} We report mean $\pm$ SD over runs and compare models
+with the exact two-sided Wilcoxon signed-rank test over the 15 paired runs and over the 5 fold means (smallest possible
+$p=0.0625$). The hypothesis rule is met against a model if the SNN's mean advantage exceeds one SD (the larger of the
+two models') on both $\Flat$ and raw ECE. On KDD~2023 every configuration was fixed before its single test
+evaluation; on C-SSRS two choices were made after seeing test results, and both outcomes are reported
+(Appendix~\ref{app:setup}).
